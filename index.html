@@ -1,0 +1,2989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taipei Seismic Hazard & Emergency Shelter Accessibility Web GIS | 臺北市地震避難與防救災可及性 Web GIS</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet 1.9.4 -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Chart.js 4.4.3 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" crossorigin=""></script>
+
+  <style>
+    :root {
+      --bg-base: #0a0f1a;
+      --bg-panel: #101827;
+      --bg-card: #162133;
+      --bg-card-hover: #1c2a40;
+      --bg-input: #0d1422;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.30);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-violet: #a78bfa;
+      --accent-orange: #fb923c;
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== TOP HEADER ===== */
+    .topbar {
+      height: 54px;
+      background: linear-gradient(90deg, #0d1525 0%, #111c30 60%, #0d1525 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 12px;
+      position: relative;
+      z-index: 1000;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #ef4444 0%, #f59e0b 55%, #10b981 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.35);
+    }
+
+    .brand-icon svg { width: 20px; height: 20px; color: #fff; }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .stat-pill strong {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .stat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .scenario-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 3px 8px;
+    }
+
+    .scenario-label {
+      font-size: 11px;
+      color: #fca5a5;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    select.hdr-select {
+      background: transparent;
+      color: #f8fafc;
+      border: none;
+      outline: none;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    select.hdr-select option {
+      background: #101827;
+      color: #f8fafc;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      padding: 5px 10px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent-cyan);
+      color: #07121f;
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ===== WORKSPACE LAYOUT ===== */
+    .workspace {
+      display: flex;
+      height: calc(100vh - 54px);
+      width: 100%;
+      position: relative;
+    }
+
+    /* ===== LEFT SIDEBAR ===== */
+    .sidebar {
+      width: 410px;
+      min-width: 360px;
+      max-width: 440px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      z-index: 500;
+      transition: transform 0.25s ease;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #0c1320;
+      border-bottom: 1px solid var(--border);
+      padding: 6px;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      padding: 8px 6px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent-cyan);
+    }
+
+    .sidebar-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sidebar-content::-webkit-scrollbar { width: 6px; }
+    .sidebar-content::-webkit-scrollbar-track { background: transparent; }
+    .sidebar-content::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 3px; }
+    .sidebar-content::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.4); }
+
+    .tab-pane { display: none; flex-direction: column; gap: 12px; }
+    .tab-pane.active { display: flex; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      padding: 5px 9px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #bae6fd;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip:hover, .preset-chip.active {
+      background: var(--accent-cyan);
+      color: #07131f;
+      border-color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    /* Search input */
+    .search-box {
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 32px 8px 11px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus { border-color: var(--accent-cyan); }
+    .search-input::placeholder { color: var(--text-muted); }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 14px;
+      display: none;
+    }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 220px;
+      overflow-y: auto;
+      background: #0e1625;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      z-index: 900;
+      display: none;
+    }
+
+    .search-item {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-item:hover { background: var(--bg-card-hover); }
+    .search-item:last-child { border-bottom: none; }
+
+    /* Walking speed & filter controls */
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ctrl-group label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .ctrl-select {
+      width: 100%;
+      padding: 6px 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .filter-pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-pill.active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--accent-emerald);
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    /* Hazard Assessment Banner */
+    .site-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .site-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .site-coords {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-high { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .badge-medium { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .badge-low { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.40); }
+    .badge-none { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.40); }
+    .badge-park { background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.5); }
+
+    .hazard-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .metric-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .metric-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .advisory-box {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .advisory-warn {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+    }
+
+    .advisory-info {
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+      color: #bae6fd;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      align-self: flex-start;
+    }
+
+    .btn-sm:hover { background: var(--accent-cyan); color: #07121f; border-color: var(--accent-cyan); }
+
+    /* Shelter Result List */
+    .shelter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .shelter-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .shelter-item:hover, .shelter-item.selected {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-cyan);
+    }
+
+    .sh-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .sh-rank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .sh-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+    }
+
+    .sh-walk {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      white-space: nowrap;
+    }
+
+    .sh-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .emerg-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .emerg-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 9px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .emerg-card:hover { border-color: var(--accent-violet); }
+
+    /* Charts */
+    .chart-box {
+      position: relative;
+      height: 268px;
+      width: 100%;
+    }
+
+    .chart-box-sm {
+      position: relative;
+      height: 235px;
+      width: 100%;
+    }
+
+    /* District Ranking Table */
+    .dist-mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    .dist-mini-table th {
+      text-align: left;
+      padding: 6px 5px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-strong);
+      font-size: 10.5px;
+    }
+
+    .dist-mini-table td {
+      padding: 6px 5px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+    }
+
+    .dist-mini-table td:first-child { font-family: var(--font-sans); font-weight: 600; }
+    .dist-mini-table tr { cursor: pointer; transition: background 0.12s; }
+    .dist-mini-table tbody tr:hover { background: var(--bg-card-hover); }
+
+    /* Methodology text */
+    .method-list {
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .method-list strong { color: var(--text-primary); }
+    .formula-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-cyan);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 6px;
+      line-height: 1.55;
+    }
+
+    /* ===== MAP CONTAINER ===== */
+    .map-stage {
+      flex: 1;
+      position: relative;
+      height: 100%;
+      background: #080d16;
+    }
+
+    #map {
+      height: 100%;
+      width: 100%;
+      background: #080d16;
+    }
+
+    /* Floating Layer Control Panel (top-right) */
+    .layer-panel {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 262px;
+      background: rgba(16, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      z-index: 650;
+      overflow: hidden;
+    }
+
+    .layer-panel-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .layer-panel-hdr span {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .layer-panel-body {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 68vh;
+      overflow-y: auto;
+    }
+
+    .layer-panel.collapsed .layer-panel-body { display: none; }
+
+    .lp-sec-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .lp-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 0;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+
+    .lp-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .lp-item input[type="checkbox"], .lp-item input[type="radio"] {
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .swatch-line {
+      width: 15px;
+      height: 3px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .opacity-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding-left: 20px;
+    }
+
+    .opacity-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-amber);
+      height: 4px;
+    }
+
+    /* Map Hint & Quick Controls (bottom-center / top-left) */
+    .map-hint {
+      position: absolute;
+      top: 12px;
+      left: 54px;
+      background: rgba(16, 24, 39, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 11.5px;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 600;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      pointer-events: auto;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+
+    .map-btn-bar {
+      position: absolute;
+      bottom: 48px;
+      right: 12px;
+      display: flex;
+      gap: 6px;
+      z-index: 600;
+    }
+
+    .map-action-btn {
+      background: rgba(16, 24, 39, 0.9);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+
+    .map-action-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+    /* Floating Legend (bottom-left) */
+    .map-legend {
+      position: absolute;
+      bottom: 24px;
+      left: 12px;
+      background: rgba(16, 24, 39, 0.90);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 9px 11px;
+      z-index: 600;
+      min-width: 195px;
+      max-width: 245px;
+      box-shadow: var(--shadow-lg);
+      font-size: 11px;
+    }
+
+    .legend-title {
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      font-size: 11.5px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+      color: var(--text-secondary);
+    }
+
+    .legend-row:last-child { margin-bottom: 0; }
+
+    .cursor-bar {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 15, 26, 0.78);
+      padding: 2px 9px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      z-index: 600;
+      pointer-events: none;
+    }
+
+    /* Leaflet dark styling overrides */
+    .leaflet-popup-content-wrapper {
+      background: #101827;
+      color: #f1f5f9;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 9px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .leaflet-popup-tip { background: #101827; }
+    .leaflet-popup-content { margin: 11px 13px; font-family: var(--font-sans); font-size: 12px; line-height: 1.5; }
+    .leaflet-container a.leaflet-popup-close-button { color: #94a3b8; }
+
+    .leaflet-control-zoom a {
+      background: rgba(16, 24, 39, 0.92) !important;
+      color: #f1f5f9 !important;
+      border-color: rgba(148, 163, 184, 0.3) !important;
+    }
+
+    .leaflet-control-zoom a:hover {
+      background: #1e293b !important;
+      color: var(--accent-cyan) !important;
+    }
+
+    .iso-label {
+      background: rgba(10, 15, 26, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      color: #7dd3fc;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+    }
+
+    .dist-label {
+      background: transparent;
+      border: none;
+      color: rgba(241, 245, 249, 0.88);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.9);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Loading overlay */
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 9999;
+      transition: opacity 0.3s ease;
+    }
+
+    .loader-overlay.hidden { opacity: 0; pointer-events: none; }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 3px solid rgba(56, 189, 248, 0.2);
+      border-top-color: var(--accent-cyan);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Responsive adjustments */
+    @media (max-width: 1140px) {
+      .topbar-center { display: none; }
+    }
+
+    @media (max-width: 860px) {
+      .mobile-toggle { display: inline-flex; }
+      .scenario-label { display: none; }
+      .sidebar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 88vw;
+        max-width: 390px;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .map-hint { left: 12px; top: 64px; font-size: 11px; max-width: calc(100vw - 24px); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div id="loader" class="loader-overlay">
+    <div class="spinner"></div>
+    <div style="font-size:14px; font-weight:600; color:#e2e8f0;" id="loader-text">Loading Taipei Seismic &amp; Shelter GeoJSON Layers...</div>
+    <div style="font-size:11.5px; color:#94a3b8;">EPSG:4326 WGS84 • GSMMA Liquefaction • MOI Shelters • Taipei Districts</div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="2 12 6 12 8.5 5 12 19 15 9 17.5 12 22 12"></polyline>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title" data-i18n="appTitle">Taipei Seismic &amp; Shelter GIS</div>
+        <div class="brand-sub" data-i18n="appSub">Urban Seismic Hazard &amp; Evacuation Accessibility</div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="stat-pill"><span class="stat-dot" style="background:#10b981"></span><span data-i18n="pillShelters">Shelters</span> <strong id="hdr-shelters">272</strong></div>
+      <div class="stat-pill"><span class="stat-dot" style="background:#38bdf8"></span><span data-i18n="pillCapacity">Capacity</span> <strong id="hdr-capacity">134,899</strong></div>
+      <div class="stat-pill"><span class="stat-dot" style="background:#a78bfa"></span><span data-i18n="pillHospitals">Trauma Hosp.</span> <strong id="hdr-hospitals">21</strong></div>
+      <div class="stat-pill"><span class="stat-dot" style="background:#fb923c"></span><span data-i18n="pillFires">Fire Stn.</span> <strong id="hdr-fires">38</strong></div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="scenario-wrap">
+        <span class="scenario-label" data-i18n="scenarioLbl">EQ Scenario:</span>
+        <select id="scenarioSelect" class="hdr-select" aria-label="Earthquake Scenario">
+          <option value="shanchiao_m69">Shanchiao Fault M6.9</option>
+          <option value="basin_m65">Taipei Basin M6.5</option>
+          <option value="hualien_m72">East Offshore M7.2</option>
+        </select>
+      </div>
+
+      <div class="lang-toggle" role="group" aria-label="Language toggle">
+        <button class="lang-btn active" id="btn-en" type="button">EN</button>
+        <button class="lang-btn" id="btn-zh" type="button">繁中</button>
+      </div>
+
+      <button class="mobile-toggle" id="mobileToggle" type="button">Panel</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <nav class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-tab="analyzer" role="tab" type="button" data-i18n="tabAnalyzer">Site Analyzer</button>
+        <button class="tab-btn" data-tab="analytics" role="tab" type="button" data-i18n="tabAnalytics">District Charts</button>
+        <button class="tab-btn" data-tab="methodology" role="tab" type="button" data-i18n="tabMethod">Methodology</button>
+      </nav>
+
+      <div class="sidebar-content">
+
+        <!-- TAB 1: SITE ANALYZER -->
+        <section class="tab-pane active" id="pane-analyzer">
+
+          <!-- Quick Presets + Search -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="quickJumpTitle">Quick Landmarks &amp; Search</div>
+            </div>
+            <div class="preset-row" id="presetRow"></div>
+            <div class="search-box" style="margin-top:9px;">
+              <input type="text" id="searchInput" class="search-input" data-i18n-placeholder="searchPh" placeholder="Search 272 shelters, parks, or hospitals..." autocomplete="off" />
+              <button class="search-clear" id="searchClear" type="button">&times;</button>
+              <div class="search-results" id="searchResults"></div>
+            </div>
+          </div>
+
+          <!-- Walking Parameters & Shelter Filters -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="evacParamsTitle">Evacuation Parameters &amp; Filter</div>
+            </div>
+            <div class="control-grid">
+              <div class="ctrl-group">
+                <label for="walkProfile" data-i18n="walkSpeedLbl">Walking Profile</label>
+                <select id="walkProfile" class="ctrl-select">
+                  <option value="4.8">Adult (4.8 km/h)</option>
+                  <option value="2.8">Elderly / Assisted (2.8 km/h)</option>
+                </select>
+              </div>
+              <div class="ctrl-group">
+                <label for="walkMinutes" data-i18n="walkWindowLbl">Service Zone Ring</label>
+                <select id="walkMinutes" class="ctrl-select">
+                  <option value="15" selected>5 / 10 / 15 min</option>
+                  <option value="10">5 / 10 min</option>
+                  <option value="20">5 / 10 / 20 min</option>
+                </select>
+              </div>
+            </div>
+            <div class="filter-pills" id="shelterFilterPills">
+              <button class="filter-pill active" data-filter="all" type="button" data-i18n="fltAll">All (272)</button>
+              <button class="filter-pill" data-filter="disaster_park" type="button" data-i18n="fltPark">Disaster Parks (12)</button>
+              <button class="filter-pill" data-filter="eq_rated" type="button" data-i18n="fltEq">EQ-Rated</button>
+              <button class="filter-pill" data-filter="vulnerable" type="button" data-i18n="fltVuln">Accessible</button>
+              <button class="filter-pill" data-filter="safe_ground" type="button" data-i18n="fltSafe">Low/No Liq.</button>
+            </div>
+          </div>
+
+          <!-- Active Point Seismic Hazard Report -->
+          <div class="card" id="siteHazardCard">
+            <div class="site-header">
+              <div>
+                <div class="site-name" id="siteName">—</div>
+                <div class="site-coords" id="siteCoords">25.04250°N, 121.53560°E</div>
+              </div>
+              <div id="siteLiqBadge"></div>
+            </div>
+
+            <div class="hazard-grid">
+              <div class="metric-box">
+                <div class="metric-label" data-i18n="mFaultDist">To Shanchiao Fault</div>
+                <div class="metric-val" id="mFaultVal">—</div>
+                <div class="metric-sub" data-i18n="mFaultSub">Active Cat-II</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label" data-i18n="mPga">Est. Peak PGA</div>
+                <div class="metric-val" id="mPgaVal">—</div>
+                <div class="metric-sub" id="mCwaIntensity">—</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label" data-i18n="mZoneCap">In-Range Shelters</div>
+                <div class="metric-val" id="mInRangeCnt">—</div>
+                <div class="metric-sub" id="mInRangeCap">—</div>
+              </div>
+            </div>
+
+            <div id="siteAdvisory"></div>
+          </div>
+
+          <!-- Nearest Emergency Medical & Fire Support -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="nearestSupportTitle">Nearest Emergency Response</div>
+            </div>
+            <div class="emerg-row" id="nearestSupportRow"></div>
+          </div>
+
+          <!-- Top 5 Nearest Shelters -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="nearestSheltersTitle">Top 5 Nearest Shelters (Urban Detour 1.3×)</div>
+            </div>
+            <div class="shelter-list" id="nearestShelterList"></div>
+          </div>
+
+        </section>
+
+        <!-- TAB 2: DISTRICT ANALYTICS & CHARTS -->
+        <section class="tab-pane" id="pane-analytics">
+
+          <!-- Choropleth Switcher -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="choroTitle">District Thematic Choropleth</div>
+              <button class="btn-sm" id="exportCsvBtn" type="button" data-i18n="exportCsv">Export CSV</button>
+            </div>
+            <select id="choroplethSelect" class="ctrl-select">
+              <option value="resilience_index">Evacuation Readiness Index (0–100)</option>
+              <option value="high_liq_pct">High Soil Liquefaction Area (%)</option>
+              <option value="hazard_index">Seismic Hazard Exposure Index (0–100)</option>
+              <option value="coverage_ratio_pct">Shelter Capacity Coverage (% Pop.)</option>
+              <option value="pop_density">Population Density (persons/km²)</option>
+              <option value="none">Outline Only (Transparent)</option>
+            </select>
+          </div>
+
+          <!-- Chart 1: Capacity vs High Liquefaction -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="chart1Title">District Shelter Capacity Coverage (%)</div>
+            </div>
+            <div class="chart-box">
+              <canvas id="chartCoverage"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Liquefaction Composition -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="chart2Title">Soil Liquefaction Ground Breakdown (%)</div>
+            </div>
+            <div class="chart-box">
+              <canvas id="chartLiquefaction"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 3: Hazard vs Readiness Quadrant -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="chart3Title">Hazard Exposure vs. Readiness Quadrant</div>
+            </div>
+            <div class="chart-box-sm">
+              <canvas id="chartQuadrant"></canvas>
+            </div>
+            <div style="font-size:11px; color:var(--text-secondary); margin-top:6px;" data-i18n="quadrantNote">
+              Bottom-right quadrant (High Hazard + Low Readiness: Datong, Zhongshan) highlights top engineering retrofit priorities.
+            </div>
+          </div>
+
+          <!-- Summary Table -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="tableTitle">12-District Seismic GIS Summary (Click Row)</div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="dist-mini-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="thDist">District</th>
+                    <th data-i18n="thSh">Shltr</th>
+                    <th data-i18n="thHiLiq">HiLiq%</th>
+                    <th data-i18n="thHaz">Haz</th>
+                    <th data-i18n="thReady">Ready</th>
+                  </tr>
+                </thead>
+                <tbody id="districtTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- TAB 3: METHODOLOGY & DATA SOURCES -->
+        <section class="tab-pane" id="pane-methodology">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="methPipeTitle">QGIS → GDAL → Static Web GIS Workflow</div>
+            </div>
+            <ul class="method-list" id="methPipelineList"></ul>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="methFormTitle">Engineering &amp; Spatial Formulas</div>
+            </div>
+            <div style="font-size:12px; color:var(--text-secondary);" data-i18n="methFormDesc">
+              All spatial queries run 100% client-side in WGS84 (EPSG:4326) with zero backend servers:
+            </div>
+            <div class="formula-box">
+              1. Urban Walking Time (min):<br/>
+              &nbsp;&nbsp;&nbsp;d_urban = 1.30 × Haversine(p, s)<br/>
+              &nbsp;&nbsp;&nbsp;t_walk = (d_urban / v_walk) × 60<br/>
+              <br/>
+              2. Scenario PGA Attenuation (gal):<br/>
+              &nbsp;&nbsp;&nbsp;PGA_rock = 10^(0.52·Mw − 1.28·log10(R + 8) + 0.55)<br/>
+              &nbsp;&nbsp;&nbsp;PGA_site = PGA_rock × Amp_soil<br/>
+              &nbsp;&nbsp;&nbsp;Amp_soil ∈ {1.00 Bedrock, 1.20 Low, 1.42 Med, 1.65 High}<br/>
+              <br/>
+              3. Evacuation Readiness Index (0–100):<br/>
+              &nbsp;&nbsp;&nbsp;35% Capacity Coverage + 30% Safe-Ground Shelter Ratio<br/>
+              &nbsp;&nbsp;&nbsp;+ 20% Trauma Hospitals + 15% Fire Rescue Coverage
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="methSrcTitle">Official Open Data Sources</div>
+            </div>
+            <ul class="method-list" id="methSourcesList"></ul>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- Map Canvas -->
+    <section class="map-stage">
+      <div id="map"></div>
+
+      <!-- Click-to-analyze hint -->
+      <div class="map-hint">
+        <span class="pulse-dot"></span>
+        <span data-i18n="mapHint">Click anywhere in Taipei to run live seismic hazard &amp; walking-shelter analysis</span>
+      </div>
+
+      <!-- Floating Layer Control -->
+      <div class="layer-panel" id="layerPanel">
+        <div class="layer-panel-hdr" id="layerPanelToggle">
+          <span data-i18n="layersTitle">Map Layers &amp; Basemaps</span>
+          <span id="layerPanelChevron" style="color:var(--text-secondary);">▾</span>
+        </div>
+        <div class="layer-panel-body">
+          <div>
+            <div class="lp-sec-title" data-i18n="secBasemap">Basemap</div>
+            <label class="lp-item"><span class="lp-left"><input type="radio" name="basemap" value="dark" checked /><span data-i18n="bmDark">Dark Tactical (Esri Dark Gray)</span></span></label>
+            <label class="lp-item"><span class="lp-left"><input type="radio" name="basemap" value="nlsc_emap" /><span data-i18n="bmNlscMap">Taiwan NLSC Electronic Map</span></span></label>
+            <label class="lp-item"><span class="lp-left"><input type="radio" name="basemap" value="nlsc_photo" /><span data-i18n="bmNlscPhoto">Taiwan NLSC Orthophoto</span></span></label>
+            <label class="lp-item"><span class="lp-left"><input type="radio" name="basemap" value="light" /><span data-i18n="bmLight">Taiwan NLSC Grayscale Map</span></span></label>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:8px;">
+            <div class="lp-sec-title" data-i18n="secHazard">Seismic &amp; Geological Hazards</div>
+            <label class="lp-item">
+              <span class="lp-left"><input type="checkbox" id="chkLiquefaction" checked /><span class="swatch" style="background:#ef4444"></span><span data-i18n="lyrLiq">Soil Liquefaction (GSMMA)</span></span>
+            </label>
+            <div class="opacity-row">
+              <span data-i18n="opacityLbl">Opacity</span>
+              <input type="range" id="liqOpacity" min="0.1" max="0.85" step="0.05" value="0.48" />
+              <span id="liqOpacityVal" style="font-family:var(--font-mono);">48%</span>
+            </div>
+            <label class="lp-item">
+              <span class="lp-left"><input type="checkbox" id="chkFaults" checked /><span class="swatch-line" style="background:#f43f5e"></span><span data-i18n="lyrFaults">Shanchiao &amp; Basin Faults</span></span>
+            </label>
+            <label class="lp-item">
+              <span class="lp-left"><input type="checkbox" id="chkDipSlopes" /><span class="swatch" style="background:#c084fc"></span><span data-i18n="lyrDip">Dip-Slope Hazard (124)</span></span>
+            </label>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:8px;">
+            <div class="lp-sec-title" data-i18n="secInfra">Emergency Infrastructure</div>
+            <label class="lp-item">
+              <span class="lp-left"><input type="checkbox" id="chkParks" checked /><span class="swatch" style="background:#10b981; border-radius:50%;"></span><span data-i18n="lyrParks">Disaster Parks (12)</span></span>
+            </label>
+            <label class="lp-item">
+              <span class="lp-left"><input type="checkbox" id="chkShelters" checked /><span class="swatch" style="background:#38bdf8; border-radius:50%;"></span><span data-i18n="lyrShelters">Evacuation Shelters (260)</span></span>
+            </label>
+            <label class="lp-item">
+              <span class="lp-left"><input type="checkbox" id="chkHospitals" checked /><span class="swatch" style="background:#a78bfa; border-radius:3px;"></span><span data-i18n="lyrHospitals">Emergency Hospitals (21)</span></span>
+            </label>
+            <label class="lp-item">
+              <span class="lp-left"><input type="checkbox" id="chkFires" /><span class="swatch" style="background:#fb923c; border-radius:3px;"></span><span data-i18n="lyrFires">TCFD Fire Stations (38)</span></span>
+            </label>
+            <label class="lp-item">
+              <span class="lp-left"><input type="checkbox" id="chkDistricts" checked /><span class="swatch" style="background:transparent; border:1.5px solid #94a3b8;"></span><span data-i18n="lyrDistricts">District Choropleth (12)</span></span>
+            </label>
+            <label class="lp-item">
+              <span class="lp-left"><input type="checkbox" id="chkNtut" checked /><span class="swatch" style="background:#facc15;"></span><span data-i18n="lyrNtut">NTUT Campus (HW2)</span></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Legend -->
+      <div class="map-legend" id="mapLegend"></div>
+
+      <!-- Map Quick Action Buttons -->
+      <div class="map-btn-bar">
+        <button class="map-action-btn" id="btnResetView" type="button" data-i18n="btnReset">Reset Taipei View</button>
+        <button class="map-action-btn" id="btnToggleRings" type="button" data-i18n="btnRings">Toggle Walk Rings</button>
+      </div>
+
+      <!-- Live Cursor Coordinate Readout -->
+      <div class="cursor-bar" id="cursorCoords">WGS84: 25.0425°N, 121.5356°E</div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. BILINGUAL I18N DICTIONARY (English / 繁體中文)
+    // =========================================================================
+    const I18N = {
+      en: {
+        appTitle: "Taipei Seismic & Shelter GIS",
+        appSub: "Urban Seismic Hazard & Evacuation Accessibility",
+        pillShelters: "Shelters",
+        pillCapacity: "Capacity",
+        pillHospitals: "Hospitals",
+        pillFires: "Fire Stn.",
+        scenarioLbl: "EQ Scenario:",
+        tabAnalyzer: "Site Analyzer",
+        tabAnalytics: "District Charts",
+        tabMethod: "Methodology",
+        quickJumpTitle: "Quick Engineering Landmarks & Search",
+        searchPh: "Search 272 shelters, disaster parks, or hospitals...",
+        evacParamsTitle: "Walking Accessibility & Filter",
+        walkSpeedLbl: "Walking Profile",
+        walkWindowLbl: "Service Zone Rings",
+        fltAll: "All (272)",
+        fltPark: "Disaster Parks (12)",
+        fltEq: "EQ-Rated",
+        fltVuln: "Accessible",
+        fltSafe: "Low/No Liq.",
+        mFaultDist: "Shanchiao Fault",
+        mFaultSub: "Active Cat-II",
+        mPga: "Simulated PGA",
+        mZoneCap: "Within Walk Ring",
+        nearestSupportTitle: "Nearest Medical & Fire Response",
+        nearestSheltersTitle: "Top 5 Nearest Shelters (1.3× Urban Detour)",
+        choroTitle: "District Thematic Choropleth",
+        exportCsv: "Export CSV",
+        chart1Title: "Shelter Capacity Coverage (% of 2025 Pop.)",
+        chart2Title: "Soil Liquefaction Ground Breakdown (%)",
+        chart3Title: "Hazard Exposure vs. Readiness Quadrant",
+        quadrantNote: "Bottom-right quadrant (High Hazard + Low Readiness: Datong, Zhongshan) highlights priority civil retrofit districts.",
+        tableTitle: "12-District Seismic Summary (Click to Zoom)",
+        thDist: "District",
+        thSh: "Shltr",
+        thHiLiq: "HiLiq%",
+        thHaz: "Haz",
+        thReady: "Ready",
+        methPipeTitle: "QGIS → GDAL → Static Web GIS Pipeline",
+        methFormTitle: "Engineering & Spatial Formulas",
+        methFormDesc: "All spatial queries run 100% client-side in WGS84 (EPSG:4326) with zero backend servers:",
+        methSrcTitle: "Official Authoritative Open Data Sources",
+        mapHint: "Click anywhere in Taipei to run live seismic hazard & shelter accessibility analysis",
+        layersTitle: "Map Layers & Basemaps",
+        secBasemap: "Basemap",
+        bmDark: "Dark Tactical (Esri Gray)",
+        bmNlscMap: "Taiwan NLSC Electronic Map",
+        bmNlscPhoto: "Taiwan NLSC Orthophoto",
+        bmLight: "Taiwan NLSC Grayscale",
+        secHazard: "Seismic & Geological Hazards",
+        lyrLiq: "Soil Liquefaction (GSMMA)",
+        opacityLbl: "Opacity",
+        lyrFaults: "Shanchiao & Basin Faults",
+        lyrDip: "Dip-Slope Hazard (124)",
+        secInfra: "Emergency Infrastructure",
+        lyrParks: "Disaster Parks (12)",
+        lyrShelters: "Evacuation Shelters (260)",
+        lyrHospitals: "Emergency Hospitals (21)",
+        lyrFires: "TCFD Fire Stations (38)",
+        lyrDistricts: "District Choropleth (12)",
+        lyrNtut: "NTUT Campus (HW2)",
+        btnReset: "Reset Taipei View",
+        btnRings: "Toggle Walk Rings",
+        liqHigh: "High Liquefaction",
+        liqMed: "Medium Liquefaction",
+        liqLow: "Low Liquefaction",
+        liqNone: "Non-Liquefiable / Bedrock",
+        cwaLabel: "CWA Intensity",
+        capPersons: "persons",
+        minWalk: "min walk",
+        urbanDist: "urban",
+        nearestHospLbl: "Nearest Level-1/Emerg. Hospital",
+        nearestFireLbl: "Nearest TCFD Fire Station",
+        advHighLiq: "⚠ Site sits on a High Soil Liquefaction zone. Verify structural pile foundations and prioritize open Disaster Prevention Parks or Low-Liquefaction shelters.",
+        advShelterLiq: "⚠ Nearest shelter is in a High Liquefaction zone. Click below to route to the nearest Low/Non-Liquefaction safe-ground shelter.",
+        advDipSlope: "⚠ Within 350 m of an official GSMMA Dip-Slope landslide hazard zone — avoid hillside retaining walls during aftershocks.",
+        advSafe: "✓ Site lies on Low/Non-Liquefiable ground. Standard earthquake evacuation protocols apply.",
+        btnJumpSafe: "Highlight Nearest Safe-Ground Shelter",
+        outsideTaipei: "Selected point is outside Taipei City boundary — showing nearest Taipei shelters.",
+        disasterParkTag: "Disaster Park",
+        schoolTag: "School Shelter",
+        civicTag: "Civic Shelter",
+        vulnTag: "Accessible",
+        indoorTag: "Indoor",
+        outdoorTag: "Outdoor",
+        legendLiq: "Soil Liquefaction (GSMMA)",
+        legendFault: "Shanchiao Active Fault",
+        legendFault50: "1:50K Geological Fault",
+        legendPark: "Disaster Prevention Park",
+        legendShelter: "Evacuation Shelter",
+        legendHosp: "Emergency Hospital",
+        legendFire: "TCFD Fire Station",
+        legendDip: "Dip-Slope Landslide Zone",
+        legendNtut: "NTUT Campus (HW2)",
+        scenarios: {
+          shanchiao_m69: "Shanchiao Fault M6.9 (Worst-Case)",
+          basin_m65: "Taipei Basin M6.5 (Shallow)",
+          hualien_m72: "East Offshore M7.2 (Far-Field)"
+        },
+        walkProfiles: {
+          "4.8": "Adult (4.8 km/h)",
+          "2.8": "Elderly / Assisted (2.8 km/h)"
+        },
+        choroOpts: {
+          resilience_index: "Evacuation Readiness Index (0–100)",
+          high_liq_pct: "High Soil Liquefaction Area (%)",
+          hazard_index: "Seismic Hazard Exposure (0–100)",
+          coverage_ratio_pct: "Shelter Capacity Coverage (%)",
+          pop_density: "Population Density (persons/km²)",
+          none: "Outline Only (Transparent)"
+        },
+        methPipe: [
+          "<strong>CRS Reprojection:</strong> Converted TWD97 / TM2 (EPSG:3826) course shapefiles (Taipei.shp, NTUT.shp) to WGS84 (EPSG:4326) via QGIS GDAL/OGR.",
+          "<strong>Raster-to-Vector Liquefaction:</strong> Vectorized official 2048×2048 GSMMA WMS Soil Liquefaction map with <code>gdal.SieveFilter</code> &amp; <code>gdal.Polygonize</code>, clipped strictly to Taipei City.",
+          "<strong>Data Cleaning &amp; Spatial Join:</strong> Audited 272 MOI shelters, fixed 2 geocoding outliers (北市大附小, 士東國小), merged 12 official Disaster Prevention Parks, and spatially joined every facility to its liquefaction zone and distance to Shanchiao Fault.",
+          "<strong>Static Optimization:</strong> Simplified geometries &amp; rounded coordinates to 5 decimals — entire 7-layer GIS database is only <strong>352 KB</strong> for instant GitHub Pages loading."
+        ],
+        methSources: [
+          "<strong>MOI National Fire Agency (#73242):</strong> Official Evacuation Shelter Locations &amp; Capacities.",
+          "<strong>Taipei Parks &amp; Street Lights Office:</strong> 12 District Disaster Prevention Parks &amp; Effective Shelter Areas.",
+          "<strong>MOEA GSMMA (Geology Cloud):</strong> Soil Liquefaction Potential Map, Category-II Shanchiao Active Fault, 1:50K Faults &amp; Dip-Slope Polygons.",
+          "<strong>Taipei Dept. of Health &amp; OSM:</strong> 21 Emergency Responsibility Hospitals (Severe/Moderate/General) &amp; 38 TCFD Fire Stations.",
+          "<strong>NTUT GIS Course Data:</strong> Taipei 12-district shapefile (HW1), NTUT campus footprint (HW2), 2025/114年 MOI district population CSV (HW3)."
+        ]
+      },
+      zh: {
+        appTitle: "臺北市地震避難與防救災可及性 Web GIS",
+        appSub: "土木工程都市防災韌性與避難空間決策支援平臺",
+        pillShelters: "避難處所",
+        pillCapacity: "總容納人數",
+        pillHospitals: "急救醫院",
+        pillFires: "消防分隊",
+        scenarioLbl: "地震情境：",
+        tabAnalyzer: "點位分析",
+        tabAnalytics: "行政區圖表",
+        tabMethod: "方法與圖資",
+        quickJumpTitle: "工程指標點位快選與搜尋",
+        searchPh: "搜尋 272 處避難處所、防災公園或急救醫院...",
+        evacParamsTitle: "步行可及性參數與篩選",
+        walkSpeedLbl: "步行對象速率",
+        walkWindowLbl: "步行服務圈範圍",
+        fltAll: "全部 (272)",
+        fltPark: "防災公園 (12)",
+        fltEq: "適用震災",
+        fltVuln: "弱勢友善",
+        fltSafe: "低/非液化區",
+        mFaultDist: "距山腳斷層",
+        mFaultSub: "第二類活動斷層",
+        mPga: "模擬地表加速度",
+        mZoneCap: "服務圈內處所",
+        nearestSupportTitle: "最近緊急醫療與消防救災據點",
+        nearestSheltersTitle: "最近 5 處避難收容處所（都市路網係數 1.3×）",
+        choroTitle: "行政區主題面量圖（Choropleth）",
+        exportCsv: "匯出 CSV 報表",
+        chart1Title: "各行政區避難收容量覆蓋率（佔 114 年人口%）",
+        chart2Title: "各行政區土壤液化潛勢面積組成（%）",
+        chart3Title: "地質災害暴露度 vs. 防救災整備度象限分析",
+        quadrantNote: "右下象限（高災害暴露＋低整備度：大同區、中山區）為都市更新與防災補強之最優先區域。",
+        tableTitle: "臺北市 12 行政區空間統計表（點選縮放）",
+        thDist: "行政區",
+        thSh: "處所",
+        thHiLiq: "高液化%",
+        thHaz: "災害",
+        thReady: "整備",
+        methPipeTitle: "QGIS → GDAL → 靜態 Web GIS 製作流程",
+        methFormTitle: "工程空間分析與計算模型",
+        methFormDesc: "所有空間查詢均在瀏覽器端（WGS84 EPSG:4326）即時運算，無須後端主機即可免費部署於 GitHub Pages：",
+        methSrcTitle: "官方權威開放圖資來源",
+        mapHint: "點擊臺北市地圖任意位置，即時進行地震災害評估與步行避難分析",
+        layersTitle: "圖層控制與底圖切換",
+        secBasemap: "地圖底圖",
+        bmDark: "深色戰情底圖 (Esri Dark)",
+        bmNlscMap: "通用電子地圖（國土測繪中心）",
+        bmNlscPhoto: "正射影像（國土測繪中心）",
+        bmLight: "灰階電子地圖（國土測繪中心）",
+        secHazard: "地震與地質災害圖層",
+        lyrLiq: "土壤液化潛勢區（地礦中心）",
+        opacityLbl: "透明度",
+        lyrFaults: "山腳活動斷層與區域斷層",
+        lyrDip: "順向坡地質敏感區 (124)",
+        secInfra: "防救災設施與行政圖層",
+        lyrParks: "臺北市防災公園 (12)",
+        lyrShelters: "避難收容處所 (260)",
+        lyrHospitals: "急救責任醫院 (21)",
+        lyrFires: "消防局分隊 (38)",
+        lyrDistricts: "行政區主題圖 (12)",
+        lyrNtut: "臺北科大校園建物 (作業二)",
+        btnReset: "重置臺北市視角",
+        btnRings: "顯示/隱藏步行圈",
+        liqHigh: "高土壤液化潛勢",
+        liqMed: "中土壤液化潛勢",
+        liqLow: "低土壤液化潛勢",
+        liqNone: "非液化區／岩盤丘陵",
+        cwaLabel: "預估震度",
+        capPersons: "人",
+        minWalk: "分鐘步行",
+        urbanDist: "路網估距",
+        nearestHospLbl: "最近急救責任醫院",
+        nearestFireLbl: "最近消防分隊",
+        advHighLiq: "⚠ 該點位於「高土壤液化潛勢區」！建議檢核建築基樁耐震性，避難時優先前往大型開闊防災公園或低液化區收容處所。",
+        advShelterLiq: "⚠ 最近收容所本身位於高液化潛勢區。可點擊下方按鈕直接標示最近之「低／非液化安全地基」收容所。",
+        advDipSlope: "⚠ 距官方順向坡地質敏感區 350 公尺內，強震與餘震期間應遠離山坡擋土牆與邊坡。",
+        advSafe: "✓ 該點位於低液化或非液化穩定地盤，請依標準地震避難路線疏散。",
+        btnJumpSafe: "標示最近安全地盤收容所",
+        outsideTaipei: "選取點位超出臺北市界，以下顯示距離最近之臺北市避難收容處所。",
+        disasterParkTag: "防災公園",
+        schoolTag: "校園收容所",
+        civicTag: "公共收容所",
+        vulnTag: "適合弱勢安置",
+        indoorTag: "室內",
+        outdoorTag: "室外",
+        legendLiq: "土壤液化潛勢（地礦中心）",
+        legendFault: "山腳活動斷層（第二類）",
+        legendFault50: "1:50,000 地質斷層",
+        legendPark: "大型防災公園 (12)",
+        legendShelter: "避難收容處所 (260)",
+        legendHosp: "急救責任醫院 (21)",
+        legendFire: "臺北市消防分隊 (38)",
+        legendDip: "順向坡地質敏感區 (124)",
+        legendNtut: "臺北科大校園 (HW2)",
+        scenarios: {
+          shanchiao_m69: "山腳斷層 M6.9（極端情境）",
+          basin_m65: "臺北盆地淺層 M6.5",
+          hualien_m72: "東部外海 M7.2（遠震盆地效應）"
+        },
+        walkProfiles: {
+          "4.8": "一般成人 (4.8 km/h)",
+          "2.8": "高齡／行動不便者 (2.8 km/h)"
+        },
+        choroOpts: {
+          resilience_index: "防救災整備指數 (0–100)",
+          high_liq_pct: "高土壤液化面積比 (%)",
+          hazard_index: "地質災害暴露指數 (0–100)",
+          coverage_ratio_pct: "避難收容量覆蓋率 (%)",
+          pop_density: "人口密度 (人/km²)",
+          none: "僅顯示行政區界線"
+        },
+        methPipe: [
+          "<strong>座標系統轉換：</strong>透過 QGIS GDAL/OGR 將課堂 TWD97（EPSG:3826）圖資（Taipei.shp、NTUT.shp）精準轉換為網頁地圖標準 WGS84（EPSG:4326）。",
+          "<strong>土壤液化網格轉向量：</strong>擷取經濟部地礦中心 2048×2048 官方土壤液化 WMS，以 <code>gdal.SieveFilter</code> 與 <code>gdal.Polygonize</code> 轉為高/中/低潛勢向量面並裁切至臺北市界。",
+          "<strong>資料檢核與空間連結：</strong>檢核內政部消防署 272 處收容所，修正 2 筆座標異常點（北市大附小、士東國小），整合 12 座臺北市防災公園，並以空間交集預先計算每處設施之液化等級與斷層距離。",
+          "<strong>輕量化靜態部署：</strong>幾何簡化並統一小數 5 位，全站 7 個 GIS 圖層總計僅 <strong>352 KB</strong>，可於 GitHub Pages 秒開運作。"
+        ],
+        methSources: [
+          "<strong>內政部消防署（開放資料 #73242）：</strong>全國避難收容處所點位與收容能量。",
+          "<strong>臺北市工務局公園處：</strong>臺北市 12 處防災公園有效避難面積與容納人數。",
+          "<strong>經濟部地礦中心（地質雲）：</strong>土壤液化潛勢圖、第二類活動斷層（山腳斷層）、五萬分之一斷層與順向坡。",
+          "<strong>臺北市衛生局與 OpenStreetMap：</strong>21 家急救責任醫院（重度／中度／一般級）與 38 處臺北市消防分隊。",
+          "<strong>臺北科大 GIS 課堂圖資：</strong>臺北市 12 區界圖（HW1）、臺北科大校園數化圖（HW2）、114 年人口統計（HW3）。"
+        ]
+      }
+    };
+
+    const PRESETS = [
+      { id: "ntut", lat: 25.04245, lon: 121.53555, en: "NTUT Civil Eng.", zh: "臺北科大土木館" },
+      { id: "tms", lat: 25.04780, lon: 121.51700, en: "Taipei Main Stn.", zh: "台北車站" },
+      { id: "t101", lat: 25.03396, lon: 121.56447, en: "Taipei 101", zh: "台北 101" },
+      { id: "datong", lat: 25.06612, lon: 121.50358, en: "Datong High-Liq.", zh: "大同高液化區" },
+      { id: "beitou", lat: 25.13180, lon: 121.50150, en: "Beitou Fault Zone", zh: "北投山腳斷層帶" }
+    ];
+
+    const SCENARIO_PARAMS = {
+      shanchiao_m69: { mw: 6.9, mode: "fault", depth: 8, baseAmp: 1.0 },
+      basin_m65: { mw: 6.5, mode: "point", epi: [25.052, 121.530], depth: 12, baseAmp: 1.0 },
+      hualien_m72: { mw: 7.2, mode: "far", distKm: 95, depth: 18, baseAmp: 1.35 } // Taipei basin long-period amplification
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      lang: "en",
+      scenario: "shanchiao_m69",
+      walkSpeedKmh: 4.8,
+      maxWalkMin: 15,
+      shelterFilter: "all",
+      choroplethMode: "resilience_index",
+      showRings: true,
+      activePoint: { lat: 25.04245, lon: 121.53555, labelEn: "NTUT Civil Engineering Dept.", labelZh: "臺北科技大學土木館", presetId: "ntut" },
+      selectedShelterId: null,
+      data: {
+        districts: null,
+        shelters: null,
+        facilities: null,
+        liquefaction: null,
+        faults: null,
+        dipSlopes: null,
+        ntut: null
+      },
+      charts: {}
+    };
+
+    const t = (key) => I18N[state.lang][key] || key;
+
+    // =========================================================================
+    // 3. SPATIAL GEOMETRY & ENGINEERING MATH (100% CLIENT-SIDE)
+    // =========================================================================
+    const DEG2RAD = Math.PI / 180;
+    const URBAN_DETOUR = 1.30; // Standard urban street grid circuity factor
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const dLat = (lat2 - lat1) * DEG2RAD;
+      const dLon = (lon2 - lon1) * DEG2RAD;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * DEG2RAD) * Math.cos(lat2 * DEG2RAD) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function pointInRing(lon, lat, ring) {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i][0], yi = ring[i][1];
+        const xj = ring[j][0], yj = ring[j][1];
+        const intersect = ((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function pointInPolygonCoords(lon, lat, polyCoords) {
+      if (!polyCoords || !polyCoords.length) return false;
+      if (!pointInRing(lon, lat, polyCoords[0])) return false;
+      for (let h = 1; h < polyCoords.length; h++) {
+        if (pointInRing(lon, lat, polyCoords[h])) return false;
+      }
+      return true;
+    }
+
+    function pointInGeometry(lon, lat, geom) {
+      if (!geom) return false;
+      if (geom.type === "Polygon") return pointInPolygonCoords(lon, lat, geom.coordinates);
+      if (geom.type === "MultiPolygon") {
+        for (const poly of geom.coordinates) {
+          if (pointInPolygonCoords(lon, lat, poly)) return true;
+        }
+      }
+      return false;
+    }
+
+    function distPointToSegmentMeters(lat, lon, p1, p2) {
+      // Local equirectangular projection accurate within Taipei (<30 km)
+      const cosLat = Math.cos(lat * DEG2RAD);
+      const x = lon * cosLat * 111320, y = lat * 111320;
+      const x1 = p1[0] * cosLat * 111320, y1 = p1[1] * 111320;
+      const x2 = p2[0] * cosLat * 111320, y2 = p2[1] * 111320;
+      const dx = x2 - x1, dy = y2 - y1;
+      const len2 = dx * dx + dy * dy;
+      let u = len2 > 0 ? ((x - x1) * dx + (y - y1) * dy) / len2 : 0;
+      u = Math.max(0, Math.min(1, u));
+      const px = x1 + u * dx, py = y1 + u * dy;
+      return Math.hypot(x - px, y - py);
+    }
+
+    function distanceToShanchiaoKm(lat, lon) {
+      let minM = Infinity;
+      for (const feat of state.data.faults.features) {
+        if (feat.properties.fault_class !== "active_cat2") continue;
+        const lines = feat.geometry.type === "LineString" ? [feat.geometry.coordinates] : feat.geometry.coordinates;
+        for (const line of lines) {
+          for (let i = 0; i < line.length - 1; i++) {
+            const d = distPointToSegmentMeters(lat, lon, line[i], line[i + 1]);
+            if (d < minM) minM = d;
+          }
+        }
+      }
+      return minM / 1000;
+    }
+
+    function queryLiquefactionAt(lat, lon) {
+      const order = ["high", "medium", "low"];
+      for (const lvl of order) {
+        for (const f of state.data.liquefaction.features) {
+          if (f.properties.level === lvl && pointInGeometry(lon, lat, f.geometry)) {
+            return lvl;
+          }
+        }
+      }
+      return "none";
+    }
+
+    function queryDistrictAt(lat, lon) {
+      for (const f of state.data.districts.features) {
+        if (pointInGeometry(lon, lat, f.geometry)) return f.properties;
+      }
+      return null;
+    }
+
+    function nearDipSlope(lat, lon) {
+      for (const f of state.data.dipSlopes.features) {
+        if (pointInGeometry(lon, lat, f.geometry)) return true;
+        const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+        for (const poly of polys) {
+          const ring = poly[0];
+          for (let i = 0; i < ring.length; i += 2) {
+            if (haversineMeters(lat, lon, ring[i][1], ring[i][0]) < 350) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function estimateSeismicShaking(lat, lon, faultDistKm, liqLevel) {
+      const sc = SCENARIO_PARAMS[state.scenario];
+      let R = faultDistKm;
+      if (sc.mode === "point") {
+        R = haversineMeters(lat, lon, sc.epi[0], sc.epi[1]) / 1000;
+      } else if (sc.mode === "far") {
+        R = sc.distKm;
+      }
+      const hypoR = Math.sqrt(R * R + sc.depth * sc.depth);
+      const pgaRock = Math.pow(10, 0.52 * sc.mw - 1.28 * Math.log10(hypoR + 8) + 0.55) * sc.baseAmp;
+      const ampMap = { high: 1.65, medium: 1.42, low: 1.20, none: 1.00 };
+      const pgaSite = Math.min(720, Math.round(pgaRock * (ampMap[liqLevel] || 1.0)));
+
+      // Taiwan CWA 2020 Seismic Intensity Scale mapping (gal -> level)
+      let cwaZh, cwaEn, color;
+      if (pgaSite >= 440) { cwaZh = "6強"; cwaEn = "6 Strong"; color = "#ef4444"; }
+      else if (pgaSite >= 250) { cwaZh = "6弱"; cwaEn = "6 Weak"; color = "#f97316"; }
+      else if (pgaSite >= 140) { cwaZh = "5強"; cwaEn = "5 Strong"; color = "#f59e0b"; }
+      else if (pgaSite >= 80) { cwaZh = "5弱"; cwaEn = "5 Weak"; color = "#eab308"; }
+      else if (pgaSite >= 25) { cwaZh = "4級"; cwaEn = "Level 4"; color = "#38bdf8"; }
+      else { cwaZh = "3級"; cwaEn = "Level 3"; color = "#10b981"; }
+
+      return { pga: pgaSite, cwaZh, cwaEn, color };
+    }
+
+    function liqBadgeHtml(lvl) {
+      const cls = { high: "badge-high", medium: "badge-medium", low: "badge-low", none: "badge-none" }[lvl] || "badge-none";
+      const lbl = { high: t("liqHigh"), medium: t("liqMed"), low: t("liqLow"), none: t("liqNone") }[lvl] || t("liqNone");
+      return `<span class="badge ${cls}">${lbl}</span>`;
+    }
+
+    // =========================================================================
+    // 4. LEAFLET MAP INITIALIZATION & BASEMAPS
+    // =========================================================================
+    const map = L.map("map", {
+      center: [25.060, 121.545],
+      zoom: 12,
+      minZoom: 10,
+      maxZoom: 18,
+      zoomControl: true
+    });
+
+    const BASEMAPS = {
+      dark: L.layerGroup([
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+          attribution: "&copy; Esri, HERE, Garmin, OpenStreetMap",
+          maxZoom: 16,
+          maxNativeZoom: 16
+        }),
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 16,
+          maxNativeZoom: 16
+        })
+      ]),
+      nlsc_emap: L.tileLayer("https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}", {
+        attribution: "&copy; 國土測繪中心 NLSC Taiwan",
+        maxZoom: 18
+      }),
+      nlsc_photo: L.tileLayer("https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/{z}/{y}/{x}", {
+        attribution: "&copy; 國土測繪中心 NLSC Orthophoto",
+        maxZoom: 18
+      }),
+      light: L.tileLayer("https://wmts.nlsc.gov.tw/wmts/EMAP01/default/GoogleMapsCompatible/{z}/{y}/{x}", {
+        attribution: "&copy; 國土測繪中心 NLSC Taiwan (Grayscale)",
+        maxZoom: 18
+      })
+    };
+
+    let currentBasemap = BASEMAPS.dark.addTo(map);
+    const ringLabelMarkers = [];
+    L.control.scale({ metric: true, imperial: false, position: "bottomright" }).addTo(map);
+
+    // Custom panes so ordering stays cartographically crisp
+    map.createPane("districtsPane").style.zIndex = 310;
+    map.createPane("liquefactionPane").style.zIndex = 330;
+    map.createPane("dipSlopePane").style.zIndex = 345;
+    map.createPane("faultsPane").style.zIndex = 365;
+    map.createPane("ntutPane").style.zIndex = 380;
+    map.createPane("analysisPane").style.zIndex = 420;
+    map.createPane("markersPane").style.zIndex = 460;
+
+    // Layer Groups
+    const layers = {
+      districts: L.layerGroup().addTo(map),
+      districtLabels: L.layerGroup().addTo(map),
+      liquefaction: L.layerGroup().addTo(map),
+      dipSlopes: L.layerGroup(),
+      faults: L.layerGroup().addTo(map),
+      ntut: L.layerGroup().addTo(map),
+      shelters: L.layerGroup().addTo(map),
+      parks: L.layerGroup().addTo(map),
+      hospitals: L.layerGroup().addTo(map),
+      fires: L.layerGroup(),
+      analysis: L.layerGroup().addTo(map)
+    };
+
+    let districtGeoLayer = null;
+    let liquefactionGeoLayer = null;
+    const shelterMarkerMap = new Map();
+    const facilityMarkerMap = new Map();
+
+    // =========================================================================
+    // 5. CHOROPLETH COLOR SCALES & LAYER RENDERERS
+    // =========================================================================
+    function getChoroplethColor(mode, val) {
+      if (mode === "none") return "transparent";
+      if (mode === "resilience_index") {
+        // Higher = better (green/teal), lower = critical (red/amber)
+        if (val >= 52) return "#10b981";
+        if (val >= 45) return "#34d399";
+        if (val >= 38) return "#f59e0b";
+        if (val >= 28) return "#f97316";
+        return "#ef4444";
+      }
+      if (mode === "high_liq_pct") {
+        if (val >= 50) return "#dc2626";
+        if (val >= 25) return "#ef4444";
+        if (val >= 12) return "#f59e0b";
+        if (val >= 3) return "#eab308";
+        return "#10b981";
+      }
+      if (mode === "hazard_index") {
+        if (val >= 60) return "#dc2626";
+        if (val >= 45) return "#f97316";
+        if (val >= 35) return "#f59e0b";
+        if (val >= 20) return "#38bdf8";
+        return "#10b981";
+      }
+      if (mode === "coverage_ratio_pct") {
+        if (val >= 14) return "#10b981";
+        if (val >= 8) return "#38bdf8";
+        if (val >= 4) return "#818cf8";
+        if (val >= 2.5) return "#f59e0b";
+        return "#ef4444";
+      }
+      if (mode === "pop_density") {
+        if (val >= 20000) return "#ef4444";
+        if (val >= 15000) return "#f97316";
+        if (val >= 8000) return "#f59e0b";
+        if (val >= 5000) return "#38bdf8";
+        return "#10b981";
+      }
+      return "#38bdf8";
+    }
+
+    function renderDistricts() {
+      layers.districts.clearLayers();
+      layers.districtLabels.clearLayers();
+      const mode = state.choroplethMode;
+
+      districtGeoLayer = L.geoJSON(state.data.districts, {
+        pane: "districtsPane",
+        style: (feat) => {
+          const val = feat.properties[mode];
+          return {
+            color: "#94a3b8",
+            weight: 1.5,
+            dashArray: mode === "none" ? "4 3" : null,
+            fillColor: getChoroplethColor(mode, val),
+            fillOpacity: mode === "none" ? 0.02 : 0.22
+          };
+        },
+        onEachFeature: (feat, lyr) => {
+          const p = feat.properties;
+          lyr.on("mouseover", () => lyr.setStyle({ weight: 2.6, color: "#38bdf8", fillOpacity: mode === "none" ? 0.08 : 0.36 }));
+          lyr.on("mouseout", () => districtGeoLayer.resetStyle(lyr));
+          lyr.on("click", (e) => {
+            // Clicking district also runs site analysis at clicked latlng!
+            analyzePoint(e.latlng.lat, e.latlng.lng);
+          });
+          // District center label
+          const lbl = L.marker(p.centroid, {
+            interactive: false,
+            icon: L.divIcon({
+              className: "dist-label",
+              html: state.lang === "zh" ? p.name_zh : p.name_en,
+              iconSize: [70, 16],
+              iconAnchor: [35, 8]
+            })
+          });
+          layers.districtLabels.addLayer(lbl);
+        }
+      }).addTo(layers.districts);
+    }
+
+    function renderLiquefaction() {
+      layers.liquefaction.clearLayers();
+      const op = parseFloat(document.getElementById("liqOpacity").value);
+      const colors = { high: "#ef4444", medium: "#facc15", low: "#22c55e" };
+
+      liquefactionGeoLayer = L.geoJSON(state.data.liquefaction, {
+        pane: "liquefactionPane",
+        interactive: false,
+        style: (feat) => ({
+          color: colors[feat.properties.level] || "#22c55e",
+          weight: 0.7,
+          opacity: Math.min(0.85, op + 0.15),
+          fillColor: colors[feat.properties.level] || "#22c55e",
+          fillOpacity: op
+        })
+      }).addTo(layers.liquefaction);
+    }
+
+    function renderDipSlopes() {
+      layers.dipSlopes.clearLayers();
+      L.geoJSON(state.data.dipSlopes, {
+        pane: "dipSlopePane",
+        style: {
+          color: "#d946ef",
+          weight: 1.1,
+          fillColor: "#a855f7",
+          fillOpacity: 0.34
+        },
+        onEachFeature: (feat, lyr) => {
+          const p = feat.properties;
+          lyr.bindPopup(`
+            <div style="font-weight:700; color:#e879f9; margin-bottom:4px;">${state.lang === "zh" ? "順向坡地質敏感區" : "Dip-Slope Landslide Hazard"}</div>
+            <div>${state.lang === "zh" ? "圖幅" : "Sheet"}: <strong>${p.map_name}</strong></div>
+            <div>${state.lang === "zh" ? "坡向" : "Dip Direction"}: ${p.slope_dir || "—"}</div>
+            <div>${state.lang === "zh" ? "面積" : "Area"}: ${p.area_ha} ha</div>
+            <div style="font-size:10.5px; color:#94a3b8; margin-top:4px;">Source: MOEA GSMMA GeologyCloud</div>
+          `);
+        }
+      }).addTo(layers.dipSlopes);
+    }
+
+    function renderFaults() {
+      layers.faults.clearLayers();
+      L.geoJSON(state.data.faults, {
+        pane: "faultsPane",
+        style: (feat) => {
+          const isActive = feat.properties.fault_class === "active_cat2";
+          return isActive
+            ? { color: "#ff2e63", weight: 4.0, opacity: 0.95, dashArray: "10 5" }
+            : { color: "#fb7185", weight: 1.6, opacity: 0.65, dashArray: "4 4" };
+        },
+        onEachFeature: (feat, lyr) => {
+          const p = feat.properties;
+          lyr.bindPopup(`
+            <div style="font-weight:700; color:#fb7185; font-size:13px; margin-bottom:4px;">${state.lang === "zh" ? p.name_zh : p.name_en}</div>
+            <div>${state.lang === "zh" ? p.type_zh : p.type_en}</div>
+            <div>${state.lang === "zh" ? "段長" : "Length"}: <strong>${p.length_km} km</strong></div>
+            <div style="font-size:10.5px; color:#94a3b8; margin-top:4px;">${p.source}</div>
+          `);
+        }
+      }).addTo(layers.faults);
+    }
+
+    function renderNtutCampus() {
+      layers.ntut.clearLayers();
+      L.geoJSON(state.data.ntut, {
+        pane: "ntutPane",
+        style: {
+          color: "#fde047",
+          weight: 1.8,
+          fillColor: "#eab308",
+          fillOpacity: 0.55
+        },
+        onEachFeature: (feat, lyr) => {
+          const p = feat.properties;
+          lyr.bindPopup(`
+            <div style="font-weight:700; color:#fde047; margin-bottom:3px;">${state.lang === "zh" ? p.name_zh : p.name_en}</div>
+            <div>NTUT Campus • ${p.area_m2.toLocaleString()} m²</div>
+            <div style="font-size:10.5px; color:#94a3b8; margin-top:3px;">${p.source}</div>
+          `);
+        }
+      }).addTo(layers.ntut);
+    }
+
+    function shelterPassesFilter(p) {
+      if (state.shelterFilter === "disaster_park") return p.category === "disaster_park";
+      if (state.shelterFilter === "eq_rated") return !!p.eq_rated;
+      if (state.shelterFilter === "vulnerable") return !!p.vulnerable_ok;
+      if (state.shelterFilter === "safe_ground") return p.liquefaction === "low" || p.liquefaction === "none";
+      return true;
+    }
+
+    function buildShelterPopup(p) {
+      const isZh = state.lang === "zh";
+      const catLabel = p.category === "disaster_park" ? t("disasterParkTag") : (p.category === "school_shelter" ? t("schoolTag") : t("civicTag"));
+      return `
+        <div style="min-width:210px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+            <strong style="font-size:13.5px; color:#f8fafc;">${isZh ? p.name_zh : p.name_en}</strong>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:7px;">
+            <span class="badge ${p.category === "disaster_park" ? "badge-park" : "badge-none"}">${catLabel}</span>
+            ${liqBadgeHtml(p.liquefaction)}
+          </div>
+          <div style="font-size:11.5px; color:#cbd5e1; display:grid; gap:3px;">
+            <div><strong>${isZh ? "行政區" : "District"}:</strong> ${isZh ? p.district_zh : p.district_en} ${p.village ? "· " + p.village : ""}</div>
+            <div><strong>${isZh ? "收容容量" : "Capacity"}:</strong> <span style="font-family:var(--font-mono); color:#34d399; font-weight:700;">${p.capacity.toLocaleString()}</span> ${t("capPersons")}</div>
+            <div><strong>${isZh ? "適用災害" : "Hazards"}:</strong> ${p.hazards || "—"}</div>
+            <div><strong>${isZh ? "空間類型" : "Space"}:</strong> ${p.indoor ? t("indoorTag") : ""}${p.indoor && p.outdoor ? " / " : ""}${p.outdoor ? t("outdoorTag") : ""} ${p.vulnerable_ok ? "• ✓ " + t("vulnTag") : ""}</div>
+            <div><strong>${isZh ? "距山腳斷層" : "Fault Dist."}:</strong> ${p.dist_fault_km} km</div>
+            <div><strong>${isZh ? "地址" : "Address"}:</strong> ${p.address || "—"}</div>
+            ${p.phone ? `<div><strong>${isZh ? "聯絡電話" : "Phone"}:</strong> ${p.phone}</div>` : ""}
+          </div>
+          <div style="font-size:10px; color:#64748b; margin-top:6px;">${p.source}</div>
+        </div>
+      `;
+    }
+
+    function renderSheltersAndParks() {
+      layers.shelters.clearLayers();
+      layers.parks.clearLayers();
+      shelterMarkerMap.clear();
+
+      for (const feat of state.data.shelters.features) {
+        const p = feat.properties;
+        if (!shelterPassesFilter(p)) continue;
+        const [lon, lat] = feat.geometry.coordinates;
+
+        if (p.category === "disaster_park") {
+          const m = L.circleMarker([lat, lon], {
+            pane: "markersPane",
+            radius: Math.min(11, 6.5 + Math.log10(Math.max(100, p.capacity)) * 1.1),
+            color: "#ffffff",
+            weight: 2,
+            fillColor: "#10b981",
+            fillOpacity: 0.95
+          });
+          m.bindPopup(() => buildShelterPopup(p));
+          m.addTo(layers.parks);
+          shelterMarkerMap.set(p.id, m);
+        } else {
+          const isHigh = p.liquefaction === "high";
+          const m = L.circleMarker([lat, lon], {
+            pane: "markersPane",
+            radius: 4.5,
+            color: isHigh ? "#fca5a5" : "#0ea5e9",
+            weight: isHigh ? 1.5 : 1,
+            fillColor: isHigh ? "#f97316" : "#38bdf8",
+            fillOpacity: 0.85
+          });
+          m.bindPopup(() => buildShelterPopup(p));
+          m.addTo(layers.shelters);
+          shelterMarkerMap.set(p.id, m);
+        }
+      }
+    }
+
+    function makeFacilityIcon(type, grade) {
+      if (type === "hospital") {
+        const bg = grade === "severe" ? "#7c3aed" : (grade === "moderate" ? "#6366f1" : "#64748b");
+        const sz = grade === "severe" ? 22 : 17;
+        return L.divIcon({
+          className: "",
+          iconSize: [sz, sz],
+          iconAnchor: [sz / 2, sz / 2],
+          html: `<div style="width:${sz}px;height:${sz}px;border-radius:5px;background:${bg};border:1.8px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:${sz - 8}px;box-shadow:0 2px 8px rgba(0,0,0,0.5);">+</div>`
+        });
+      }
+      return L.divIcon({
+        className: "",
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+        html: `<div style="width:16px;height:16px;border-radius:4px;background:#ea580c;border:1.5px solid #fed7aa;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:9px;box-shadow:0 2px 6px rgba(0,0,0,0.45);">F</div>`
+      });
+    }
+
+    function renderFacilities() {
+      layers.hospitals.clearLayers();
+      layers.fires.clearLayers();
+      facilityMarkerMap.clear();
+
+      for (const feat of state.data.facilities.features) {
+        const p = feat.properties;
+        const [lon, lat] = feat.geometry.coordinates;
+        const m = L.marker([lat, lon], {
+          pane: "markersPane",
+          icon: makeFacilityIcon(p.facility_type, p.grade)
+        });
+        m.bindPopup(() => {
+          const isZh = state.lang === "zh";
+          return `
+            <div style="min-width:200px;">
+              <strong style="font-size:13px; color:#f8fafc;">${isZh ? p.name_zh : p.name_en}</strong>
+              <div style="margin:5px 0; display:flex; gap:5px; flex-wrap:wrap;">
+                <span class="badge badge-none">${isZh ? p.grade_zh : p.grade_en}</span>
+                ${liqBadgeHtml(p.liquefaction)}
+              </div>
+              <div style="font-size:11.5px; color:#cbd5e1;">
+                <div><strong>${isZh ? "行政區" : "District"}:</strong> ${isZh ? p.district_zh : p.district_en}</div>
+                <div><strong>${isZh ? "電話" : "Phone"}:</strong> ${p.phone}</div>
+                <div><strong>${isZh ? "距山腳斷層" : "Fault Dist."}:</strong> ${p.dist_fault_km} km</div>
+              </div>
+              <div style="font-size:10px; color:#64748b; margin-top:5px;">${p.source}</div>
+            </div>
+          `;
+        });
+        if (p.facility_type === "hospital") m.addTo(layers.hospitals);
+        else m.addTo(layers.fires);
+        facilityMarkerMap.set(p.id, m);
+      }
+    }
+
+    // =========================================================================
+    // 6. SITE ACCESSIBILITY & SEISMIC HAZARD ANALYZER
+    // =========================================================================
+    function analyzePoint(lat, lon, customLabel = null, flyTo = false) {
+      const distProps = queryDistrictAt(lat, lon);
+      const liq = queryLiquefactionAt(lat, lon);
+      const faultKm = distanceToShanchiaoKm(lat, lon);
+      const dipAlert = nearDipSlope(lat, lon);
+      const shaking = estimateSeismicShaking(lat, lon, faultKm, liq);
+
+      if (customLabel) {
+        state.activePoint = { lat, lon, labelEn: customLabel.en, labelZh: customLabel.zh, presetId: customLabel.id || null };
+      } else {
+        const dEn = distProps ? `${distProps.name_en} District` : "Greater Taipei Area";
+        const dZh = distProps ? `臺北市${distProps.name_zh}` : "大臺北周邊點位";
+        state.activePoint = { lat, lon, labelEn: dEn, labelZh: dZh, presetId: null };
+      }
+
+      // Highlight active preset chip if any
+      document.querySelectorAll(".preset-chip").forEach((el) => {
+        el.classList.toggle("active", el.dataset.id === state.activePoint.presetId);
+      });
+
+      // Evaluate all filtered shelters
+      const speedMPerMin = (state.walkSpeedKmh * 1000) / 60;
+      const maxStraightRadius = (speedMPerMin * state.maxWalkMin) / URBAN_DETOUR;
+
+      const evaluated = [];
+      let nearestSafeShelter = null;
+      for (const feat of state.data.shelters.features) {
+        const p = feat.properties;
+        const [slon, slat] = feat.geometry.coordinates;
+        const straightM = haversineMeters(lat, lon, slat, slon);
+        const urbanM = straightM * URBAN_DETOUR;
+        const walkMin = urbanM / speedMPerMin;
+        const item = { feat, p, lat: slat, lon: slon, straightM, urbanM, walkMin };
+
+        if ((p.liquefaction === "low" || p.liquefaction === "none") && (!nearestSafeShelter || straightM < nearestSafeShelter.straightM)) {
+          nearestSafeShelter = item;
+        }
+        if (shelterPassesFilter(p)) evaluated.push(item);
+      }
+      evaluated.sort((a, b) => a.straightM - b.straightM);
+
+      const inRange = evaluated.filter((x) => x.walkMin <= state.maxWalkMin);
+      const inRangeCap = inRange.reduce((acc, x) => acc + (x.p.capacity || 0), 0);
+      const top5 = evaluated.slice(0, 5);
+
+      // Nearest Hospital (prefer Severe/Moderate if close, plus absolute nearest) & Fire Station
+      let nearestHosp = null, nearestFire = null;
+      for (const feat of state.data.facilities.features) {
+        const p = feat.properties;
+        const [flon, flat] = feat.geometry.coordinates;
+        const dM = haversineMeters(lat, lon, flat, flon);
+        const obj = { feat, p, lat: flat, lon: flon, straightM: dM, urbanM: dM * URBAN_DETOUR };
+        if (p.facility_type === "hospital") {
+          if (!nearestHosp || dM < nearestHosp.straightM) nearestHosp = obj;
+        } else {
+          if (!nearestFire || dM < nearestFire.straightM) nearestFire = obj;
+        }
+      }
+
+      // --- Update Sidebar UI ---
+      const isZh = state.lang === "zh";
+      document.getElementById("siteName").textContent = isZh ? state.activePoint.labelZh : state.activePoint.labelEn;
+      document.getElementById("siteCoords").textContent = `${lat.toFixed(5)}°N, ${lon.toFixed(5)}°E${distProps ? " • " + (isZh ? distProps.name_zh : distProps.name_en) : ""}`;
+      document.getElementById("siteLiqBadge").innerHTML = liqBadgeHtml(liq);
+
+      document.getElementById("mFaultVal").textContent = `${faultKm.toFixed(1)} km`;
+      const pgaEl = document.getElementById("mPgaVal");
+      pgaEl.textContent = `${shaking.pga} gal`;
+      pgaEl.style.color = shaking.color;
+      document.getElementById("mCwaIntensity").innerHTML = `${t("cwaLabel")}: <strong style="color:${shaking.color}">${isZh ? shaking.cwaZh : shaking.cwaEn}</strong>`;
+
+      document.getElementById("mInRangeCnt").textContent = `${inRange.length}`;
+      document.getElementById("mInRangeCap").textContent = `${inRangeCap.toLocaleString()} ${t("capPersons")} (≤${state.maxWalkMin}m)`;
+
+      // Engineering Advisory Box
+      const advContainer = document.getElementById("siteAdvisory");
+      const advisories = [];
+      if (!distProps) {
+        advisories.push(`<div class="advisory-box advisory-info">${t("outsideTaipei")}</div>`);
+      }
+      if (liq === "high") {
+        advisories.push(`<div class="advisory-box advisory-warn">${t("advHighLiq")}</div>`);
+      } else if (liq === "none" || liq === "low") {
+        advisories.push(`<div class="advisory-box advisory-info">${t("advSafe")}</div>`);
+      }
+      if (dipAlert) {
+        advisories.push(`<div class="advisory-box advisory-warn">${t("advDipSlope")}</div>`);
+      }
+      if (top5.length && top5[0].p.liquefaction === "high" && nearestSafeShelter) {
+        advisories.push(`
+          <div class="advisory-box advisory-warn">
+            <div>${t("advShelterLiq")}</div>
+            <button class="btn-sm" id="btnHighlightSafe" type="button">
+              ${t("btnJumpSafe")}: ${isZh ? nearestSafeShelter.p.name_zh : nearestSafeShelter.p.name_en} (${Math.round(nearestSafeShelter.walkMin)} ${t("minWalk")})
+            </button>
+          </div>
+        `);
+      }
+      advContainer.innerHTML = advisories.join("");
+      const btnSafe = document.getElementById("btnHighlightSafe");
+      if (btnSafe && nearestSafeShelter) {
+        btnSafe.addEventListener("click", () => focusShelter(nearestSafeShelter));
+      }
+
+      // Nearest Hospital & Fire Cards
+      const supRow = document.getElementById("nearestSupportRow");
+      supRow.innerHTML = `
+        <div class="emerg-card" id="cardNearestHosp">
+          <div style="font-size:10.5px; color:#c4b5fd; font-weight:700; margin-bottom:3px;">+ ${t("nearestHospLbl")}</div>
+          <div style="font-size:12px; font-weight:700; color:#f8fafc;">${nearestHosp ? (isZh ? nearestHosp.p.name_zh : nearestHosp.p.name_en) : "—"}</div>
+          <div style="font-family:var(--font-mono); font-size:11px; color:#94a3b8; margin-top:3px;">
+            ${nearestHosp ? `${(nearestHosp.urbanM / 1000).toFixed(2)} km • ${isZh ? nearestHosp.p.grade_zh.slice(0,3) : nearestHosp.p.grade.toUpperCase()}` : "—"}
+          </div>
+        </div>
+        <div class="emerg-card" id="cardNearestFire">
+          <div style="font-size:10.5px; color:#fdba74; font-weight:700; margin-bottom:3px;">● ${t("nearestFireLbl")}</div>
+          <div style="font-size:12px; font-weight:700; color:#f8fafc;">${nearestFire ? (isZh ? nearestFire.p.name_zh : nearestFire.p.name_en) : "—"}</div>
+          <div style="font-family:var(--font-mono); font-size:11px; color:#94a3b8; margin-top:3px;">
+            ${nearestFire ? `${(nearestFire.urbanM / 1000).toFixed(2)} km • ~${Math.max(1, Math.round(nearestFire.urbanM / 550))} min` : "—"}
+          </div>
+        </div>
+      `;
+      if (nearestHosp) {
+        document.getElementById("cardNearestHosp").addEventListener("click", () => {
+          map.flyTo([nearestHosp.lat, nearestHosp.lon], 15, { duration: 0.6 });
+          const m = facilityMarkerMap.get(nearestHosp.p.id);
+          if (m) m.openPopup();
+        });
+      }
+      if (nearestFire) {
+        document.getElementById("cardNearestFire").addEventListener("click", () => {
+          if (!map.hasLayer(layers.fires)) {
+            map.addLayer(layers.fires);
+            document.getElementById("chkFires").checked = true;
+          }
+          map.flyTo([nearestFire.lat, nearestFire.lon], 15, { duration: 0.6 });
+          const m = facilityMarkerMap.get(nearestFire.p.id);
+          if (m) m.openPopup();
+        });
+      }
+
+      // Top 5 Nearest Shelters List
+      const listEl = document.getElementById("nearestShelterList");
+      listEl.innerHTML = top5.map((item, idx) => {
+        const p = item.p;
+        const wMin = item.walkMin.toFixed(1);
+        const distStr = item.urbanM >= 1000 ? `${(item.urbanM / 1000).toFixed(2)} km` : `${Math.round(item.urbanM)} m`;
+        return `
+          <div class="shelter-item" data-sh-idx="${idx}">
+            <div class="sh-top">
+              <div class="sh-name">
+                <span class="sh-rank">${idx + 1}</span>
+                <span>${isZh ? p.name_zh : p.name_en}</span>
+              </div>
+              <div class="sh-walk">${wMin} ${t("minWalk")}</div>
+            </div>
+            <div class="sh-meta">
+              <span>${distStr} (${t("urbanDist")})</span>
+              <span>•</span>
+              <span>${p.capacity.toLocaleString()} ${t("capPersons")}</span>
+              ${p.category === "disaster_park" ? `<span class="badge badge-park">${t("disasterParkTag")}</span>` : ""}
+              ${liqBadgeHtml(p.liquefaction)}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".shelter-item").forEach((el) => {
+        const idx = parseInt(el.dataset.shIdx, 10);
+        el.addEventListener("click", () => focusShelter(top5[idx]));
+      });
+
+      // --- Draw Map Analysis Overlay (Origin Pin + Concentric Walking Rings + Sightlines) ---
+      layers.analysis.clearLayers();
+      ringLabelMarkers.length = 0;
+
+      if (state.showRings) {
+        const mins = state.maxWalkMin === 10 ? [5, 10] : (state.maxWalkMin === 20 ? [5, 10, 20] : [5, 10, 15]);
+        const ringColors = ["#38bdf8", "#818cf8", "#10b981"];
+        const labelBearingsDeg = [0, 75, -75]; // Wide staggered bearings so ring badges never collide at zoom 13+
+        const cosLat = Math.cos(lat * DEG2RAD);
+        mins.slice().reverse().forEach((m, rIdx) => {
+          const origIdx = mins.length - 1 - rIdx;
+          const radM = (speedMPerMin * m) / URBAN_DETOUR;
+          const col = ringColors[origIdx] || "#38bdf8";
+          L.circle([lat, lon], {
+            pane: "analysisPane",
+            radius: radM,
+            color: col,
+            weight: 1.6,
+            dashArray: m === mins[mins.length - 1] ? "6 4" : "3 4",
+            fillColor: col,
+            fillOpacity: 0.05,
+            interactive: false
+          }).addTo(layers.analysis);
+
+          // Place staggered ring label on circle circumference (hidden when zoomed far out <13)
+          const bearRad = (labelBearingsDeg[origIdx] || 0) * DEG2RAD;
+          const latOffset = (radM * Math.cos(bearRad)) / 111320;
+          const lonOffset = (radM * Math.sin(bearRad)) / (111320 * cosLat);
+          const lblMarker = L.marker([lat + latOffset, lon + lonOffset], {
+            pane: "analysisPane",
+            interactive: false,
+            opacity: map.getZoom() >= 13 ? 1 : 0,
+            icon: L.divIcon({
+              className: "",
+              html: `<div class="iso-label">${m} ${isZh ? "分" : "min"} (${Math.round(radM)}m)</div>`,
+              iconSize: [96, 18],
+              iconAnchor: [48, 9]
+            })
+          }).addTo(layers.analysis);
+          ringLabelMarkers.push(lblMarker);
+        });
+      }
+
+      // Evacuation vector lines to top 3 shelters + nearest hospital
+      top5.slice(0, 3).forEach((item, i) => {
+        L.polyline([[lat, lon], [item.lat, item.lon]], {
+          pane: "analysisPane",
+          color: i === 0 ? "#10b981" : "#38bdf8",
+          weight: i === 0 ? 3 : 1.8,
+          opacity: i === 0 ? 0.95 : 0.65,
+          dashArray: i === 0 ? null : "5 5",
+          interactive: false
+        }).addTo(layers.analysis);
+      });
+
+      if (nearestHosp) {
+        L.polyline([[lat, lon], [nearestHosp.lat, nearestHosp.lon]], {
+          pane: "analysisPane",
+          color: "#a78bfa",
+          weight: 1.8,
+          opacity: 0.7,
+          dashArray: "3 5",
+          interactive: false
+        }).addTo(layers.analysis);
+      }
+
+      // Origin target marker
+      L.marker([lat, lon], {
+        pane: "markersPane",
+        zIndexOffset: 1000,
+        icon: L.divIcon({
+          className: "",
+          iconSize: [24, 24],
+          iconAnchor: [12, 12],
+          html: `<div style="width:24px;height:24px;border-radius:50%;background:rgba(56,189,248,0.28);border:2.5px solid #38bdf8;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(56,189,248,0.85);"><div style="width:8px;height:8px;border-radius:50%;background:#fff;"></div></div>`
+        })
+      }).addTo(layers.analysis);
+
+      if (flyTo) {
+        map.flyTo([lat, lon], 14, { duration: 0.65 });
+      }
+    }
+
+    function focusShelter(item) {
+      map.flyTo([item.lat, item.lon], 15, { duration: 0.55 });
+      const m = shelterMarkerMap.get(item.p.id);
+      if (m) {
+        setTimeout(() => m.openPopup(), 350);
+      }
+      // Highlight bright evacuation vector line
+      L.polyline([[state.activePoint.lat, state.activePoint.lon], [item.lat, item.lon]], {
+        pane: "analysisPane",
+        color: "#fde047",
+        weight: 3.5,
+        opacity: 0.95
+      }).addTo(layers.analysis);
+    }
+
+    // =========================================================================
+    // 7. CHARTS & DISTRICT ANALYTICS (Chart.js)
+    // =========================================================================
+    function renderChartsAndTable() {
+      const isZh = state.lang === "zh";
+      const dists = state.data.districts.features.map((f) => f.properties);
+
+      // Destroy old chart instances before rebuilding (on language switch)
+      Object.values(state.charts).forEach((ch) => ch && ch.destroy());
+      state.charts = {};
+
+      Chart.defaults.color = "#94a3b8";
+      Chart.defaults.font.family = "'Inter', 'Noto Sans TC', sans-serif";
+      Chart.defaults.font.size = 11;
+
+      const gridCol = "rgba(148, 163, 184, 0.12)";
+
+      // Chart 1: Shelter Capacity Coverage %
+      const byCov = [...dists].sort((a, b) => b.coverage_ratio_pct - a.coverage_ratio_pct);
+      state.charts.coverage = new Chart(document.getElementById("chartCoverage"), {
+        type: "bar",
+        data: {
+          labels: byCov.map((d) => isZh ? d.name_zh : d.name_en),
+          datasets: [{
+            label: isZh ? "收容量覆蓋率 (%)" : "Capacity Coverage (%)",
+            data: byCov.map((d) => d.coverage_ratio_pct),
+            backgroundColor: byCov.map((d) => d.coverage_ratio_pct >= 10 ? "#10b981" : (d.coverage_ratio_pct >= 4 ? "#38bdf8" : "#f59e0b")),
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, els) => {
+            if (els.length) {
+              const d = byCov[els[0].index];
+              analyzePoint(d.centroid[0], d.centroid[1], { en: `${d.name_en} District`, zh: `臺北市${d.name_zh}` }, true);
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                afterLabel: (ctx) => {
+                  const d = byCov[ctx.dataIndex];
+                  return `${isZh ? "總容量" : "Capacity"}: ${d.total_capacity.toLocaleString()} / ${d.population.toLocaleString()}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { grid: { color: gridCol }, ticks: { callback: (v) => v + "%" } },
+            y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 10.5 } } }
+          }
+        }
+      });
+
+      // Chart 2: Soil Liquefaction Breakdown (100% stacked)
+      const byLiq = [...dists].sort((a, b) => b.high_liq_pct - a.high_liq_pct);
+      state.charts.liquefaction = new Chart(document.getElementById("chartLiquefaction"), {
+        type: "bar",
+        data: {
+          labels: byLiq.map((d) => isZh ? d.name_zh : d.name_en),
+          datasets: [
+            { label: isZh ? "高潛勢" : "High", data: byLiq.map((d) => d.high_liq_pct), backgroundColor: "#ef4444" },
+            { label: isZh ? "中潛勢" : "Med", data: byLiq.map((d) => d.med_liq_pct), backgroundColor: "#facc15" },
+            { label: isZh ? "低潛勢" : "Low", data: byLiq.map((d) => d.low_liq_pct), backgroundColor: "#22c55e" },
+            { label: isZh ? "岩盤/非液化" : "Bedrock", data: byLiq.map((d) => d.safe_bedrock_pct), backgroundColor: "#334155" }
+          ]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, max: 100, grid: { color: gridCol }, ticks: { callback: (v) => v + "%" } },
+            y: { stacked: true, grid: { display: false }, ticks: { autoSkip: false, font: { size: 10.5 } } }
+          },
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 10, padding: 8, font: { size: 10.5 } } }
+          }
+        }
+      });
+
+      // Chart 3: Hazard Exposure vs Evacuation Readiness Quadrant Scatter
+      state.charts.quadrant = new Chart(document.getElementById("chartQuadrant"), {
+        type: "scatter",
+        data: {
+          datasets: [{
+            label: isZh ? "臺北市各行政區" : "Taipei Districts",
+            data: dists.map((d) => ({ x: d.hazard_index, y: d.resilience_index, d })),
+            backgroundColor: dists.map((d) => d.hazard_index >= 50 && d.resilience_index < 40 ? "#ef4444" : (d.resilience_index >= 50 ? "#10b981" : "#38bdf8")),
+            borderColor: "#ffffff",
+            borderWidth: 1.2,
+            pointRadius: 7,
+            pointHoverRadius: 9
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, els) => {
+            if (els.length) {
+              const d = dists[els[0].index];
+              analyzePoint(d.centroid[0], d.centroid[1], { en: `${d.name_en} District`, zh: `臺北市${d.name_zh}` }, true);
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const d = ctx.raw.d;
+                  return `${isZh ? d.name_zh : d.name_en} — ${isZh ? "災害" : "Haz"}: ${d.hazard_index}, ${isZh ? "整備" : "Ready"}: ${d.resilience_index}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { title: { display: true, text: isZh ? "地質災害暴露度 (0–100)" : "Hazard Exposure (0–100)" }, min: 0, max: 85, grid: { color: gridCol } },
+            y: { title: { display: true, text: isZh ? "防救災整備指數" : "Readiness Index" }, min: 0, max: 70, grid: { color: gridCol } }
+          }
+        }
+      });
+
+      // Summary Table
+      const tbody = document.getElementById("districtTableBody");
+      const sorted = [...dists].sort((a, b) => a.resilience_index - b.resilience_index);
+      tbody.innerHTML = sorted.map((d) => {
+        const readyCol = d.resilience_index >= 50 ? "#34d399" : (d.resilience_index >= 38 ? "#fbbf24" : "#f87171");
+        return `
+          <tr data-dist="${d.name_zh}">
+            <td>${isZh ? d.name_zh : d.name_en}</td>
+            <td>${d.shelter_count}</td>
+            <td style="color:${d.high_liq_pct >= 25 ? "#fca5a5" : "#cbd5e1"}">${d.high_liq_pct}%</td>
+            <td>${d.hazard_index}</td>
+            <td style="color:${readyCol}; font-weight:700;">${d.resilience_index}</td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("tr").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const d = dists.find((x) => x.name_zh === tr.dataset.dist);
+          if (d) analyzePoint(d.centroid[0], d.centroid[1], { en: `${d.name_en} District`, zh: `臺北市${d.name_zh}` }, true);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 8. DYNAMIC LEGEND & I18N SYNCHRONIZATION
+    // =========================================================================
+    function renderLegend() {
+      const isZh = state.lang === "zh";
+      const showDip = document.getElementById("chkDipSlopes") && document.getElementById("chkDipSlopes").checked;
+      const rows = [
+        `<div class="legend-title">${isZh ? "圖例 Legend" : "Map Legend"}</div>`,
+        `<div class="legend-row"><span class="swatch" style="background:#ef4444"></span><span>${t("liqHigh")}</span></div>`,
+        `<div class="legend-row"><span class="swatch" style="background:#facc15"></span><span>${t("liqMed")}</span></div>`,
+        `<div class="legend-row"><span class="swatch" style="background:#22c55e"></span><span>${t("liqLow")}</span></div>`,
+        `<div class="legend-row"><span class="swatch-line" style="background:#ff2e63"></span><span>${t("legendFault")}</span></div>`,
+        showDip ? `<div class="legend-row"><span class="swatch" style="background:#a855f7"></span><span>${t("legendDip")}</span></div>` : "",
+        `<div class="legend-row"><span class="swatch" style="background:#10b981; border-radius:50%; border:1.5px solid #fff;"></span><span>${t("legendPark")}</span></div>`,
+        `<div class="legend-row"><span class="swatch" style="background:#38bdf8; border-radius:50%;"></span><span>${t("legendShelter")}</span></div>`,
+        `<div class="legend-row"><span class="swatch" style="background:#7c3aed;"></span><span>${t("legendHosp")}</span></div>`,
+        `<div class="legend-row"><span class="swatch" style="background:#ea580c;"></span><span>${t("legendFire")}</span></div>`,
+        `<div class="legend-row"><span class="swatch" style="background:#eab308;"></span><span>${t("legendNtut")}</span></div>`
+      ];
+      document.getElementById("mapLegend").innerHTML = rows.filter(Boolean).join("");
+    }
+
+    function applyLanguage() {
+      const isZh = state.lang === "zh";
+      document.documentElement.lang = isZh ? "zh-Hant" : "en";
+      document.getElementById("btn-en").classList.toggle("active", !isZh);
+      document.getElementById("btn-zh").classList.toggle("active", isZh);
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+      });
+
+      // Dropdown options
+      const scSel = document.getElementById("scenarioSelect");
+      Array.from(scSel.options).forEach((opt) => { opt.textContent = I18N[state.lang].scenarios[opt.value]; });
+
+      const wpSel = document.getElementById("walkProfile");
+      Array.from(wpSel.options).forEach((opt) => { opt.textContent = I18N[state.lang].walkProfiles[opt.value]; });
+
+      const chSel = document.getElementById("choroplethSelect");
+      Array.from(chSel.options).forEach((opt) => { opt.textContent = I18N[state.lang].choroOpts[opt.value]; });
+
+      // Quick presets
+      const pr = document.getElementById("presetRow");
+      pr.innerHTML = PRESETS.map((p) => `<button class="preset-chip ${state.activePoint.presetId === p.id ? "active" : ""}" data-id="${p.id}" type="button">${isZh ? p.zh : p.en}</button>`).join("");
+      pr.querySelectorAll(".preset-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS.find((x) => x.id === btn.dataset.id);
+          if (p) analyzePoint(p.lat, p.lon, p, true);
+        });
+      });
+
+      // Methodology lists
+      document.getElementById("methPipelineList").innerHTML = I18N[state.lang].methPipe.map((s) => `<li>${s}</li>`).join("");
+      document.getElementById("methSourcesList").innerHTML = I18N[state.lang].methSources.map((s) => `<li>${s}</li>`).join("");
+
+      renderLegend();
+      if (state.data.districts) {
+        renderDistricts();
+        renderChartsAndTable();
+        analyzePoint(state.activePoint.lat, state.activePoint.lon, {
+          en: state.activePoint.labelEn,
+          zh: state.activePoint.labelZh,
+          id: state.activePoint.presetId
+        }, false);
+      }
+    }
+
+    // =========================================================================
+    // 9. SEARCH, EXPORT CSV & EVENT BINDINGS
+    // =========================================================================
+    function setupSearch() {
+      const inp = document.getElementById("searchInput");
+      const resBox = document.getElementById("searchResults");
+      const clr = document.getElementById("searchClear");
+
+      function updateSearch() {
+        const q = inp.value.trim().toLowerCase();
+        clr.style.display = q ? "block" : "none";
+        if (!q || !state.data.shelters) {
+          resBox.style.display = "none";
+          return;
+        }
+        const matches = [];
+        for (const f of state.data.shelters.features) {
+          const p = f.properties;
+          if ((p.name_zh + " " + p.name_en + " " + p.district_zh + " " + p.district_en + " " + p.address).toLowerCase().includes(q)) {
+            matches.push({ kind: "shelter", feat: f, p });
+          }
+        }
+        for (const f of state.data.facilities.features) {
+          const p = f.properties;
+          if ((p.name_zh + " " + p.name_en + " " + p.district_zh + " " + p.district_en).toLowerCase().includes(q)) {
+            matches.push({ kind: "facility", feat: f, p });
+          }
+        }
+        if (!matches.length) {
+          resBox.innerHTML = `<div style="padding:10px; color:var(--text-muted); font-size:12px;">${state.lang === "zh" ? "找不到相符結果" : "No matching shelter or hospital"}</div>`;
+          resBox.style.display = "block";
+          return;
+        }
+        resBox.innerHTML = matches.slice(0, 12).map((m, idx) => `
+          <div class="search-item" data-idx="${idx}">
+            <div>
+              <div style="font-weight:600; color:#f8fafc;">${state.lang === "zh" ? m.p.name_zh : m.p.name_en}</div>
+              <div style="font-size:10.5px; color:#94a3b8;">${state.lang === "zh" ? m.p.district_zh : m.p.district_en}</div>
+            </div>
+            <span class="badge ${m.kind === "facility" ? "badge-none" : (m.p.category === "disaster_park" ? "badge-park" : "badge-low")}">
+              ${m.kind === "facility" ? (m.p.facility_type === "hospital" ? "Hosp." : "Fire") : (m.p.capacity ? m.p.capacity.toLocaleString() : "Shelter")}
+            </span>
+          </div>
+        `).join("");
+        resBox.style.display = "block";
+
+        resBox.querySelectorAll(".search-item").forEach((el) => {
+          el.addEventListener("click", () => {
+            const m = matches[parseInt(el.dataset.idx, 10)];
+            const [lon, lat] = m.feat.geometry.coordinates;
+            analyzePoint(lat, lon, { en: m.p.name_en, zh: m.p.name_zh }, true);
+            const marker = m.kind === "shelter" ? shelterMarkerMap.get(m.p.id) : facilityMarkerMap.get(m.p.id);
+            if (marker) setTimeout(() => marker.openPopup(), 450);
+            resBox.style.display = "none";
+          });
+        });
+      }
+
+      inp.addEventListener("input", updateSearch);
+      clr.addEventListener("click", () => { inp.value = ""; updateSearch(); });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".search-box")) resBox.style.display = "none";
+      });
+    }
+
+    function exportDistrictCsv() {
+      const cols = ["District_ZH", "District_EN", "Population_2025", "Area_km2", "Shelters", "Total_Capacity", "Coverage_Ratio_Pct", "High_Liq_Pct", "Med_Liq_Pct", "Low_Liq_Pct", "High_Liq_Shelters", "Dip_Slope_Pct", "Emergency_Hospitals", "Fire_Stations", "Dist_Shanchiao_Fault_km", "Hazard_Exposure_Index", "Evacuation_Readiness_Index"];
+      const lines = [cols.join(",")];
+      for (const f of state.data.districts.features) {
+        const p = f.properties;
+        lines.push([p.name_zh, p.name_en, p.population, p.area_km2, p.shelter_count, p.total_capacity, p.coverage_ratio_pct, p.high_liq_pct, p.med_liq_pct, p.low_liq_pct, p.high_liq_shelters, p.dip_slope_pct, p.hospital_count, p.fire_station_count, p.dist_fault_km, p.hazard_index, p.resilience_index].join(","));
+      }
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "taipei_seismic_shelter_gis_summary.csv";
+      a.click();
+    }
+
+    function bindEvents() {
+      // Language toggle
+      document.getElementById("btn-en").addEventListener("click", () => { state.lang = "en"; applyLanguage(); });
+      document.getElementById("btn-zh").addEventListener("click", () => { state.lang = "zh"; applyLanguage(); });
+
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("pane-" + btn.dataset.tab).classList.add("active");
+          if (btn.dataset.tab === "analytics") {
+            setTimeout(() => Object.values(state.charts).forEach((c) => c && c.resize()), 60);
+          }
+        });
+      });
+
+      // Mobile drawer toggle
+      document.getElementById("mobileToggle").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("open");
+      });
+
+      // Scenario / Walk profile / Walk window
+      document.getElementById("scenarioSelect").addEventListener("change", (e) => {
+        state.scenario = e.target.value;
+        analyzePoint(state.activePoint.lat, state.activePoint.lon, { en: state.activePoint.labelEn, zh: state.activePoint.labelZh, id: state.activePoint.presetId }, false);
+      });
+
+      document.getElementById("walkProfile").addEventListener("change", (e) => {
+        state.walkSpeedKmh = parseFloat(e.target.value);
+        analyzePoint(state.activePoint.lat, state.activePoint.lon, { en: state.activePoint.labelEn, zh: state.activePoint.labelZh, id: state.activePoint.presetId }, false);
+      });
+
+      document.getElementById("walkMinutes").addEventListener("change", (e) => {
+        state.maxWalkMin = parseInt(e.target.value, 10);
+        analyzePoint(state.activePoint.lat, state.activePoint.lon, { en: state.activePoint.labelEn, zh: state.activePoint.labelZh, id: state.activePoint.presetId }, false);
+      });
+
+      // Shelter Filter Pills
+      document.querySelectorAll(".filter-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          document.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          state.shelterFilter = pill.dataset.filter;
+          renderSheltersAndParks();
+          analyzePoint(state.activePoint.lat, state.activePoint.lon, { en: state.activePoint.labelEn, zh: state.activePoint.labelZh, id: state.activePoint.presetId }, false);
+        });
+      });
+
+      // Choropleth Mode
+      document.getElementById("choroplethSelect").addEventListener("change", (e) => {
+        state.choroplethMode = e.target.value;
+        renderDistricts();
+      });
+
+      // Export CSV
+      document.getElementById("exportCsvBtn").addEventListener("click", exportDistrictCsv);
+
+      // Layer Panel collapse
+      document.getElementById("layerPanelToggle").addEventListener("click", () => {
+        const lp = document.getElementById("layerPanel");
+        lp.classList.toggle("collapsed");
+        document.getElementById("layerPanelChevron").textContent = lp.classList.contains("collapsed") ? "▸" : "▾";
+      });
+
+      // Basemap switcher
+      document.querySelectorAll('input[name="basemap"]').forEach((rad) => {
+        rad.addEventListener("change", (e) => {
+          map.removeLayer(currentBasemap);
+          currentBasemap = BASEMAPS[e.target.value].addTo(map);
+          if (currentBasemap.bringToBack) currentBasemap.bringToBack();
+          else if (currentBasemap.eachLayer) currentBasemap.eachLayer((l) => l.bringToBack && l.bringToBack());
+        });
+      });
+
+      // Layer checkboxes
+      const toggleMap = [
+        ["chkLiquefaction", layers.liquefaction],
+        ["chkFaults", layers.faults],
+        ["chkDipSlopes", layers.dipSlopes],
+        ["chkParks", layers.parks],
+        ["chkShelters", layers.shelters],
+        ["chkHospitals", layers.hospitals],
+        ["chkFires", layers.fires],
+        ["chkNtut", layers.ntut]
+      ];
+      toggleMap.forEach(([id, lyr]) => {
+        document.getElementById(id).addEventListener("change", (e) => {
+          if (e.target.checked) map.addLayer(lyr);
+          else map.removeLayer(lyr);
+          if (id === "chkDipSlopes") renderLegend();
+        });
+      });
+
+      document.getElementById("chkDistricts").addEventListener("change", (e) => {
+        if (e.target.checked) { map.addLayer(layers.districts); map.addLayer(layers.districtLabels); }
+        else { map.removeLayer(layers.districts); map.removeLayer(layers.districtLabels); }
+      });
+
+      // Liquefaction opacity slider
+      document.getElementById("liqOpacity").addEventListener("input", (e) => {
+        const val = parseFloat(e.target.value);
+        document.getElementById("liqOpacityVal").textContent = `${Math.round(val * 100)}%`;
+        if (liquefactionGeoLayer) {
+          liquefactionGeoLayer.setStyle({ fillOpacity: val, opacity: Math.min(0.85, val + 0.15) });
+        }
+      });
+
+      // Map buttons & click
+      document.getElementById("btnResetView").addEventListener("click", () => map.flyTo([25.060, 121.545], 12, { duration: 0.6 }));
+      document.getElementById("btnToggleRings").addEventListener("click", () => {
+        state.showRings = !state.showRings;
+        analyzePoint(state.activePoint.lat, state.activePoint.lon, { en: state.activePoint.labelEn, zh: state.activePoint.labelZh, id: state.activePoint.presetId }, false);
+      });
+
+      map.on("click", (e) => analyzePoint(e.latlng.lat, e.latlng.lng, null, false));
+      map.on("zoomend", () => {
+        const vis = map.getZoom() >= 13 ? 1 : 0;
+        ringLabelMarkers.forEach((m) => m.setOpacity(vis));
+      });
+      map.on("mousemove", (e) => {
+        document.getElementById("cursorCoords").textContent = `WGS84: ${e.latlng.lat.toFixed(5)}°N, ${e.latlng.lng.toFixed(5)}°E`;
+      });
+
+      setupSearch();
+    }
+
+    // =========================================================================
+    // 10. BOOTSTRAP & FETCH ALL 7 GEOJSON LAYERS
+    // =========================================================================
+    async function init() {
+      bindEvents();
+      try {
+        const files = [
+          "data/districts.geojson",
+          "data/shelters.geojson",
+          "data/emergency_facilities.geojson",
+          "data/liquefaction.geojson",
+          "data/active_faults.geojson",
+          "data/dip_slopes.geojson",
+          "data/ntut_campus.geojson"
+        ];
+        const responses = await Promise.all(files.map((u) => fetch(u).then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status} loading ${u}`);
+          return r.json();
+        })));
+
+        [
+          state.data.districts,
+          state.data.shelters,
+          state.data.facilities,
+          state.data.liquefaction,
+          state.data.faults,
+          state.data.dipSlopes,
+          state.data.ntut
+        ] = responses;
+
+        // Populate live header KPIs from real GeoJSON counts
+        const totalCap = state.data.shelters.features.reduce((s, f) => s + (f.properties.capacity || 0), 0);
+        const hospCnt = state.data.facilities.features.filter((f) => f.properties.facility_type === "hospital").length;
+        const fireCnt = state.data.facilities.features.filter((f) => f.properties.facility_type === "fire_station").length;
+        document.getElementById("hdr-shelters").textContent = state.data.shelters.features.length.toLocaleString();
+        document.getElementById("hdr-capacity").textContent = totalCap.toLocaleString();
+        document.getElementById("hdr-hospitals").textContent = hospCnt.toLocaleString();
+        document.getElementById("hdr-fires").textContent = fireCnt.toLocaleString();
+
+        // Render all layers
+        renderLiquefaction();
+        renderDipSlopes();
+        renderFaults();
+        renderNtutCampus();
+        renderSheltersAndParks();
+        renderFacilities();
+        applyLanguage(); // renders districts, charts, table, legend, and initial NTUT analysis!
+
+        // Start focused cleanly on Taipei Basin & NTUT
+        map.setView([25.048, 121.535], 13);
+        document.getElementById("loader").classList.add("hidden");
+      } catch (err) {
+        console.error(err);
+        document.getElementById("loader-text").innerHTML = `
+          <div style="color:#f87171; text-align:center; max-width:440px;">
+            Failed to load GeoJSON data (${err.message}).<br/>
+            <span style="font-size:12px; color:#cbd5e1; font-weight:400;">
+              Remember: Do not double-click <code>index.html</code> (<code>file://</code>).<br/>
+              Run <code>python -m http.server 8000</code> in this folder and open <code>http://localhost:8000</code>, or publish via GitHub Pages.
+            </span>
+          </div>
+        `;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
