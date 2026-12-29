@@ -12,8 +12,9 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" crossorigin=""></script>
-  <!-- Offline-safe data fallback so index.html works even if double-clicked via file:// -->
+  <!-- Offline-safe data fallback (supports both data/ subfolder and flat root uploads) -->
   <script src="data/bundle.js"></script>
+  <script src="bundle.js"></script>
 
   <style>
     :root {
@@ -1853,31 +1854,40 @@
     }
 
     // =========================================================================
-    // 10. DATA LOADER (FETCH GEOJSON ON HTTP/GITHUB PAGES + FALLBACK BUNDLE ON FILE://)
+    // 10. DATA LOADER (AUTO-DETECTS BOTH data/ SUBFOLDER AND FLAT ROOT + FILE://)
     // =========================================================================
     async function loadData() {
       const files = {
-        sites: "data/construction_sites.geojson",
-        buffers: "data/sites_buffer_300m.geojson",
-        pumps: "data/pumping_stations.geojson",
-        catchments: "data/catchments.geojson",
-        floodProne: "data/flood_prone.geojson",
-        historical: "data/historical_floods.geojson",
-        flood78: "data/flood_78_8.geojson",
-        flood100: "data/flood_100.geojson",
-        flood130: "data/flood_130.geojson",
-        boundary: "data/taipei_boundary.geojson"
+        sites: "construction_sites.geojson",
+        buffers: "sites_buffer_300m.geojson",
+        pumps: "pumping_stations.geojson",
+        catchments: "catchments.geojson",
+        floodProne: "flood_prone.geojson",
+        historical: "historical_floods.geojson",
+        flood78: "flood_78_8.geojson",
+        flood100: "flood_100.geojson",
+        flood130: "flood_130.geojson",
+        boundary: "taipei_boundary.geojson"
       };
       if (window.location.protocol !== "file:") {
-        try {
-          const entries = await Promise.all(Object.entries(files).map(async ([k, u]) => {
-            const r = await fetch(u);
-            if (!r.ok) throw new Error(u);
-            return [k, await r.json()];
-          }));
-          return Object.fromEntries(entries);
-        } catch (e) {
-          console.warn("Fetch fallback to bundle.js:", e);
+        for (const prefix of ["data/", ""]) {
+          try {
+            const probe = await fetch(prefix + files.sites);
+            if (!probe.ok) continue;
+            const sitesData = await probe.json();
+            const rest = await Promise.all(
+              Object.entries(files)
+                .filter(([k]) => k !== "sites")
+                .map(async ([k, u]) => {
+                  const r = await fetch(prefix + u);
+                  if (!r.ok) throw new Error(prefix + u);
+                  return [k, await r.json()];
+                })
+            );
+            return Object.fromEntries([["sites", sitesData], ...rest]);
+          } catch (e) {
+            console.warn(`Prefix "${prefix}" failed:`, e);
+          }
         }
       }
       if (window.TAIPEI_EXCAV_DATA) return window.TAIPEI_EXCAV_DATA;
