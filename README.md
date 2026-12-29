@@ -1,81 +1,65 @@
-# Taipei Seismic Hazard & Emergency Shelter Accessibility Web GIS
-# 臺北市地震避難與防救災可及性 Web GIS
+# Taipei Construction & Excavation Flood / Water-Storage Web GIS
+# 臺北市施工工地與深開挖防洪蓄水 Web GIS
 
-An original, static **Civil Engineering Web GIS** application built from official Taiwan open geospatial data and QGIS/GDAL processing (`TWD97 EPSG:3826 → WGS84 EPSG:4326`), designed for free zero-backend deployment on **GitHub Pages**.
-
----
-
-## Key Features / 系統特色
-
-- **Live Click-to-Analyze Seismic Assessment (`點位地震風險與避難分析`)**
-  - Click anywhere in Taipei (or jump to NTUT Civil Engineering Dept., Taipei Main Station, Taipei 101, Datong High-Liquefaction Zone, or Beitou Shanchiao Fault Zone).
-  - Exact client-side **point-in-polygon** Soil Liquefaction lookup against the official MOEA GSMMA map (`High / Medium / Low / Bedrock`).
-  - Exact geodesic **distance to the Category-II Shanchiao Active Fault (`山腳斷層`)**.
-  - Interactive **Earthquake Scenario Simulator** (`Shanchiao Fault M6.9`, `Taipei Basin M6.5`, `East Offshore M7.2`) estimating local Peak Ground Acceleration (`PGA gal`) and **Taiwan CWA Seismic Intensity (`震度 3級–6強`)** with soil amplification.
-  - Automatic **Dip-Slope landslide proximity alert** (`順向坡地質敏感區`) and **Safe-Ground Shelter Advisory** when the nearest shelter sits inside a High Liquefaction zone.
-- **Walking-Time Evacuation Service Zones (`步行可及性服務圈`)**
-  - Concentric `5 / 10 / 15 min` (or `20 min`) rings adjusted for **Adult (`4.8 km/h`)** vs **Elderly / Assisted (`2.8 km/h`)** mobility using an urban street detour factor (`1.30×`).
-  - Ranks **Top 5 Nearest Shelters** across **272 verified Taipei evacuation sites** (including **12 official Disaster Prevention Parks**), plus nearest **Emergency Responsibility Hospital** and **TCFD Fire Station**.
-- **District Analytics & Interactive Charts (`行政區空間統計與圖表`)**
-  - Switchable thematic choropleth across 12 Taipei districts (Evacuation Readiness Index, High Liquefaction %, Hazard Exposure, Shelter Capacity Coverage %, Population Density).
-  - 3 interactive Chart.js visualizations + **CSV Engineering Report Export**.
-- **Bilingual UI & Official Taiwan Basemaps (`中英雙語切換與國土測繪底圖`)**
-  - Instant **English / 繁體中文** toggle updating all menus, charts, popups, legends, and map labels.
-  - 4 basemaps: **Esri Dark Gray**, **Taiwan NLSC Electronic Map (`通用電子地圖`)**, **Taiwan NLSC Orthophoto (`正射影像`)**, and **Taiwan NLSC Grayscale**.
+An original **Civil Engineering Web GIS** built from hands-on **QGIS spatial analysis** (`sites_master.gpkg` & `sites_history_300m.gpkg`) and official **Taipei City Hydraulic Engineering Office (`工務局水利處`)** open datasets.
 
 ---
 
-## Folder Structure / 檔案結構 (Total ~400 KB)
+## Core Engineering Purpose / 系統目標
+
+When a construction site is **planned, actively excavating, or already excavated into an open pit**, heavy rain creates two simultaneous hazards:
+1. **Direct rainfall stored inside the open pit** (`V_rain = A_pit × I × t`), filling sumps and submerging foundation work.
+2. **External street floodwater overtopping the site gate barrier (`curb_cm`)** and pouring into the pit.
+
+This Web GIS lets engineers:
+- Inspect all **7 QGIS-analyzed Taipei construction sites** (with 300 m flood-influence buffers, drainage catchments, nearest pumping stations, and real historical flood records).
+- Click **`+ Click Map: New Site`** to drop and analyze **any location in Taipei City** live against official `78.8 / 100 / 130 mm/h` flood simulations, 80 drainage catchments, 88 pumping stations, and 739 historical flood events.
+- Adjust **Rainfall Intensity (`20–150 mm/h`)**, **Storm Duration (`1–12 hr`)**, **Construction Phase (`Planned / Excavating / Excavated`)**, **Site Barrier Height (`cm`)**, **Dewatering Pumps (`m³/h`)**, **Sump Capacity (`m³`)**, **Pit Depth (`m`)**, and **Pit Area (`m²`)** while watching the **Live Excavation Pit Cross-Section Diagram** update in real time.
+- Click **`Auto-Size Safe Barrier & Pumps`** to calculate recommended barrier height (`street flood + 30 cm freeboard`) and extra 6-inch submersible pumps needed to drain the pit within 4 hours.
+- Compare all 7 sites via **3 live Chart.js charts** and export a **CSV Engineering Report**.
+
+---
+
+## Folder Structure (`website/` — 1.32 MB Total)
 
 ```text
-taipei-seismic-webgis/
-├─ index.html                       # Self-contained Web GIS app (Leaflet + Chart.js)
-├─ README.md                        # Documentation
-└─ data/                            # Validated WGS84 (EPSG:4326) GeoJSON layers (352 KB total)
-   ├─ districts.geojson             # 12 Taipei districts + 2025 pop + spatial join metrics
-   ├─ shelters.geojson              # 272 shelters (12 official Disaster Parks + 260 MOI sites)
-   ├─ emergency_facilities.geojson  # 21 Emergency Responsibility Hospitals + 38 TCFD Fire Stations
-   ├─ liquefaction.geojson          # Polygonized MOEA GSMMA Soil Liquefaction Potential zones
-   ├─ active_faults.geojson         # Shanchiao Active Fault + 1:50,000 Taipei Basin Faults
-   ├─ dip_slopes.geojson            # 124 MOEA GSMMA Dip-Slope hazard polygons in Taipei
-   └─ ntut_campus.geojson           # NTUT Campus buildings (digitized from GIS Homework 2)
+website/
+├─ index.html                       # Self-contained bilingual Web GIS (EN / 繁中)
+├─ README.md                        # Documentation & deployment steps
+└─ data/
+   ├─ construction_sites.geojson    # Your 7 QGIS-analyzed sites (from sites_master.gpkg)
+   ├─ sites_buffer_300m.geojson     # Your 300m flood-influence buffers (from sites_history_300m.gpkg)
+   ├─ pumping_stations.geojson      # 88 Taipei City pumping stations (TWD97 -> WGS84)
+   ├─ catchments.geojson            # 80 Taipei stormwater drainage catchments
+   ├─ flood_prone.geojson           # 9 chronic flood-prone zones (易積水地區)
+   ├─ historical_floods.geojson     # 739 real historical flood events (2000–2025)
+   ├─ flood_78_8.geojson            # Official 78.8 mm/h flood simulation (simplified)
+   ├─ flood_100.geojson             # Official 100 mm/h flood simulation (simplified)
+   ├─ flood_130.geojson             # Official 130 mm/h flood simulation (simplified)
+   ├─ taipei_boundary.geojson       # Official 2025 MOI Taipei City boundary
+   └─ bundle.js                     # Offline fallback so index.html works even if double-clicked!
 ```
 
 ---
 
-## Local Preview / 本機預覽測試
+## How to Open & Preview Locally
 
-> **Important:** Do **not** double-click `index.html` (`file://`), because browsers block `fetch()` requests to `data/*.geojson`.
-
-Run a local HTTP server inside the `taipei-seismic-webgis` folder:
-
-```powershell
-cd "C:\Users\Public\Civil Eingineering\Third Year\G.I.S\Web GIS\taipei-seismic-webgis"
-python -m http.server 8000
-```
-
-Then open: `http://localhost:8000`
+1. **Recommended Local Server (`localhost`):**
+   ```powershell
+   cd "C:\Users\Public\Civil Eingineering\Third Year\G.I.S\Web GIS\Taipei Excavation Flood\website"
+   python -m http.server 8000
+   ```
+   Open: `http://localhost:8000`
+2. **Offline Double-Click Supported Too:** Thanks to `data/bundle.js`, double-clicking `index.html` directly from Windows Explorer also works without CORS errors!
 
 ---
 
-## Deploy Free on GitHub Pages / GitHub Pages 免費上線步驟
+## How to Publish Free on GitHub Pages
 
-1. Sign in to GitHub → click **`+` → New repository** (e.g., `taipei-seismic-webgis`), set visibility to **Public**, leave **Add a README** OFF, and click **Create repository**.
-2. Click **uploading an existing file** on the empty repo page.
-3. Open your local `taipei-seismic-webgis/` folder, select **the contents inside** (`index.html`, `README.md`, and the `data/` folder — **do not drag the outer folder itself!**), and drag them into the GitHub upload box.
+1. Go to GitHub → **`+` → New repository** (e.g., `taipei-excavation-flood-gis`), set to **Public**, leave **Add a README** OFF → **Create repository**.
+2. Click **uploading an existing file**.
+3. Open your `website\` folder, select **`index.html`, `README.md`, and the `data\` folder** *(do NOT drag the outer `website` folder itself!)*, and drag them into GitHub.
 4. Confirm uploaded paths start with `index.html` and `data/...`, then click **Commit changes**.
-5. Go to **Settings → Pages**:
-   - **Source:** `Deploy from a branch`
-   - **Branch:** `main` and folder `/(root)` → click **Save**.
-6. Wait ~40–60 seconds until the **Actions** tab shows a green checkmark ✔, then visit:
-   `https://<your-github-username>.github.io/taipei-seismic-webgis/`
-
----
-
-## Data Sources / 資料來源
-
-- **MOI National Fire Agency (Open Data #73242):** Official Evacuation Shelter Locations & Capacities
-- **Taipei Parks & Street Lights Office:** 12 District Disaster Prevention Parks
-- **MOEA GSMMA (Geology Cloud):** Soil Liquefaction Potential Map, Category-II Shanchiao Active Fault, 1:50K Faults & Dip-Slope Hazard Map
-- **Taipei Dept. of Health & OpenStreetMap:** 21 Emergency Responsibility Hospitals & 38 Taipei City Fire Dept. Stations
-- **NTUT Civil Engineering GIS Course Datasets:** Taipei Districts (`Taipei.shp`), NTUT Campus (`NTUT.shp`), 2025/114年 MOI District Population (`opendata114N010.csv`)
+5. Go to **Settings → Pages** → **Source:** `Deploy from a branch` → **Branch:** `main` / `/(root)` → **Save**.
+6. Wait ~45 seconds until **Actions** turns green ✔, then open:
+   `https://<your-username>.github.io/taipei-excavation-flood-gis/`
