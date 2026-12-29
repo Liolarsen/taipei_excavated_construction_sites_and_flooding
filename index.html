@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Taipei Citywide Construction &amp; Excavation Flood Web GIS | 臺北市建築工地與深開挖防洪蓄水 Web GIS</title>
+  <title>Taipei Active Construction Site Flood &amp; Live Weather GIS | 臺北市施工工地即時氣象防洪 Web GIS</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,94 +12,94 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" crossorigin=""></script>
-  <!-- Offline-safe data fallback (works on data/ subfolder, flat root, and double-click file://) -->
-  <script src="data/bundle.js"></script>
-  <script src="bundle.js"></script>
+  <!-- Offline-safe fallback bundle (only used if fetch fails / file://) -->
+  <script src="data/bundle.js" onerror="void 0"></script>
 
   <style>
     :root {
-      --bg-base: #0a101c;
-      --bg-panel: #101827;
-      --bg-card: #162235;
-      --bg-card-hover: #1d2d46;
-      --bg-input: #0c1422;
-      --border: rgba(148, 163, 184, 0.17);
-      --border-strong: rgba(148, 163, 184, 0.32);
+      --bg-base: #0b111c;
+      --bg-panel: #101726;
+      --bg-card: #162033;
+      --bg-card-hover: #1d2b44;
+      --bg-input: #0d1422;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.30);
       --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
       --cyan: #38bdf8;
+      --blue: #3b82f6;
       --emerald: #10b981;
       --amber: #f59e0b;
       --orange: #f97316;
       --red: #ef4444;
       --violet: #a78bfa;
-      --radius: 10px;
+      --radius: 9px;
       --radius-sm: 6px;
-      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
       --font-sans: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html, body {
       height: 100%; width: 100%; overflow: hidden;
       background: var(--bg-base); color: var(--text-primary);
-      font-family: var(--font-sans); font-size: 13px; line-height: 1.42;
+      font-family: var(--font-sans); font-size: 13px; line-height: 1.44;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ===== TOP BAR ===== */
+    /* ===== TOP STATUS & LIVE WEATHER HEADER ===== */
     .topbar {
-      height: 56px;
-      background: linear-gradient(90deg, #0c1424 0%, #132038 55%, #0c1424 100%);
+      height: 58px;
+      background: #0d1525;
       border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 14px; gap: 10px; position: relative; z-index: 1000;
     }
+
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-icon {
-      width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
-      background: linear-gradient(135deg, #f59e0b 0%, #0ea5e9 55%, #2563eb 100%);
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 7px; flex-shrink: 0;
+      background: linear-gradient(135deg, #0284c7, #10b981);
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 16px rgba(14, 165, 233, 0.35);
+      font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: #fff;
+      letter-spacing: -0.04em;
     }
-    .brand-icon svg { width: 20px; height: 20px; color: #fff; }
     .brand-title { font-size: 14px; font-weight: 700; color: #f8fafc; white-space: nowrap; }
     .brand-sub { font-size: 11px; color: var(--text-secondary); white-space: nowrap; }
 
-    .storm-bar {
+    /* Live Reality Weather Strip */
+    .live-wx-strip {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 5px 11px;
+    }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); flex-shrink: 0;
+      box-shadow: 0 0 0 0 rgba(16,185,129,0.7); animation: livePulse 2s infinite;
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(16,185,129,0); }
+      100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+    }
+    .wx-pill {
       display: flex; align-items: center; gap: 5px;
-      background: rgba(14, 165, 233, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 8px; padding: 4px 8px;
+      font-size: 11.5px; color: #cbd5e1; white-space: nowrap;
     }
-    .storm-lbl { font-size: 11px; font-weight: 700; color: #7dd3fc; white-space: nowrap; }
-    .storm-btn {
-      padding: 4px 7px; border-radius: 5px; border: 1px solid transparent;
-      background: rgba(255,255,255,0.05); color: #cbd5e1;
-      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
-      cursor: pointer; transition: all 0.15s; white-space: nowrap;
-    }
-    .storm-btn:hover { background: rgba(56,189,248,0.18); color: #fff; }
-    .storm-btn.active { background: var(--cyan); color: #07131f; border-color: var(--cyan); }
-    .dur-wrap {
-      display: flex; align-items: center; gap: 5px; padding-left: 6px;
-      border-left: 1px solid var(--border); font-size: 11px; color: var(--text-secondary); white-space: nowrap;
-    }
-    .dur-wrap select {
-      background: var(--bg-input); color: #f8fafc; border: 1px solid var(--border-strong);
-      border-radius: 4px; padding: 3px 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 600;
-      cursor: pointer; outline: none;
-    }
+    .wx-pill strong { font-family: var(--font-mono); color: #f8fafc; font-weight: 600; }
+    .wx-sep { width: 1px; height: 18px; background: var(--border-strong); }
 
-    .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .hdr-count {
-      padding: 4px 9px; border-radius: 999px; background: rgba(239,68,68,0.14);
-      border: 1px solid rgba(239,68,68,0.38); font-size: 11px; color: #fecaca; white-space: nowrap;
+    .mode-wrap { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .mode-select {
+      background: var(--bg-input); color: #f8fafc; border: 1px solid rgba(56,189,248,0.45);
+      border-radius: 6px; padding: 5px 8px; font-family: var(--font-sans);
+      font-size: 11.5px; font-weight: 600; cursor: pointer; outline: none;
     }
-    .hdr-count strong { font-family: var(--font-mono); color: #fff; }
+    .mode-select option { background: #101726; color: #f8fafc; }
+
     .lang-toggle {
       display: inline-flex; background: var(--bg-input);
       border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden;
@@ -115,18 +115,18 @@
       font-size: 12px; font-weight: 600; cursor: pointer;
     }
 
-    /* ===== MAIN LAYOUT ===== */
-    .workspace { display: flex; height: calc(100vh - 56px); width: 100%; position: relative; }
+    /* ===== MAIN SPLIT WORKSPACE ===== */
+    .workspace { display: flex; height: calc(100vh - 58px); width: 100%; position: relative; }
 
     .sidebar {
-      width: 452px; min-width: 395px; max-width: 475px;
+      width: 448px; min-width: 390px; max-width: 470px;
       background: var(--bg-panel); border-right: 1px solid var(--border);
       display: flex; flex-direction: column; height: 100%; z-index: 500;
       transition: transform 0.25s ease;
     }
     .tab-bar {
       display: grid; grid-template-columns: repeat(3, 1fr);
-      background: #0c1320; border-bottom: 1px solid var(--border);
+      background: #0c1220; border-bottom: 1px solid var(--border);
       padding: 6px; gap: 5px; flex-shrink: 0;
     }
     .tab-btn {
@@ -135,15 +135,15 @@
       font-family: var(--font-sans); font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .tab-btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.04); }
-    .tab-btn.active { background: rgba(56,189,248,0.15); border-color: rgba(56,189,248,0.45); color: var(--cyan); }
+    .tab-btn.active { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.45); color: var(--cyan); }
 
     .sidebar-content {
       flex: 1; overflow-y: auto; padding: 11px 13px 22px;
-      display: flex; flex-direction: column; gap: 11px;
+      display: flex; flex-direction: column; gap: 10px;
     }
     .sidebar-content::-webkit-scrollbar { width: 6px; }
     .sidebar-content::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.24); border-radius: 3px; }
-    .tab-pane { display: none; flex-direction: column; gap: 11px; }
+    .tab-pane { display: none; flex-direction: column; gap: 10px; }
     .tab-pane.active { display: flex; }
 
     .card {
@@ -155,11 +155,11 @@
       gap: 8px; margin-bottom: 8px;
     }
     .card-title {
-      font-size: 11.5px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.04em; color: var(--text-secondary);
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--text-secondary);
     }
 
-    /* Search & Filter Controls */
+    /* Search & Filters */
     .search-row { display: flex; gap: 6px; margin-bottom: 8px; }
     .search-wrap { position: relative; flex: 1; }
     .search-input {
@@ -171,8 +171,7 @@
     .search-input:focus { border-color: var(--cyan); }
     .search-clear {
       position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
-      background: none; border: none; color: var(--text-muted); font-size: 15px;
-      cursor: pointer; display: none;
+      background: none; border: none; color: var(--text-muted); font-size: 15px; cursor: pointer; display: none;
     }
     .search-results {
       position: absolute; top: calc(100% + 4px); left: 0; right: 0;
@@ -188,11 +187,10 @@
     .sr-item:last-child { border-bottom: none; }
 
     .dist-select {
-      width: 126px; padding: 6px 7px; background: var(--bg-input);
+      width: 128px; padding: 6px 7px; background: var(--bg-input);
       border: 1px solid var(--border-strong); border-radius: 6px;
       color: var(--text-primary); font-family: var(--font-sans); font-size: 11.5px; cursor: pointer;
     }
-
     .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; }
     .f-pill {
       padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border);
@@ -200,105 +198,119 @@
       font-size: 11px; font-weight: 500; cursor: pointer; transition: all 0.15s;
     }
     .f-pill:hover { border-color: var(--cyan); color: #fff; }
-    .f-pill.active { background: rgba(56,189,248,0.18); border-color: var(--cyan); color: #bae6fd; font-weight: 700; }
-
-    .custom-site-btn {
-      padding: 4px 8px; border-radius: 5px;
-      border: 1px dashed rgba(245,158,11,0.75);
-      background: rgba(245,158,11,0.12); color: #fcd34d;
-      font-size: 11px; font-weight: 600; cursor: pointer;
-    }
-    .custom-site-btn:hover, .custom-site-btn.active { background: var(--amber); color: #0a101c; border-style: solid; }
-
-    /* Top Critical Quick Picks */
-    .quick-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-    .q-chip {
-      padding: 3.5px 7px; border-radius: 5px; border: 1px solid rgba(239,68,68,0.35);
-      background: rgba(239,68,68,0.09); color: #fecaca;
-      font-size: 11px; font-weight: 500; cursor: pointer; transition: all 0.15s;
-    }
-    .q-chip:hover, .q-chip.active { background: var(--red); color: #fff; border-color: var(--red); font-weight: 700; }
+    .f-pill.active { background: rgba(56,189,248,0.16); border-color: var(--cyan); color: #bae6fd; font-weight: 700; }
 
     /* Badges */
     .badge {
       display: inline-flex; align-items: center; gap: 4px;
-      padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+      padding: 2.5px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
     }
-    .b-crit { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.55); }
-    .b-high { background: rgba(249,115,22,0.2); color: #fdba74; border: 1px solid rgba(249,115,22,0.55); }
-    .b-warn { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.5); }
-    .b-safe { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.5); }
-    .b-phase { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
-    .b-pw { background: rgba(167,139,250,0.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.5); }
+    .b-crit { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.5); }
+    .b-high { background: rgba(249,115,22,0.18); color: #fdba74; border: 1px solid rgba(249,115,22,0.5); }
+    .b-warn { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
+    .b-safe { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45); }
+    .b-info { background: rgba(56,189,248,0.15); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
+    .b-pw { background: rgba(167,139,250,0.16); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.45); }
 
-    /* Live SVG Cross-Section */
-    .pit-diagram-wrap {
-      background: #0a1220; border: 1px solid var(--border-strong);
-      border-radius: 8px; padding: 6px; margin-bottom: 9px; overflow: hidden;
+    /* Site Header & Specs Grid */
+    .site-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .site-title { font-size: 14px; font-weight: 700; color: #f8fafc; line-height: 1.3; }
+    .site-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; font-family: var(--font-mono); }
+
+    .spec-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px;
     }
-    .pit-diagram-wrap svg { width: 100%; height: 172px; display: block; }
-
-    /* Permit Specs Strip */
-    .permit-strip {
-      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;
-      padding: 6px 8px; background: var(--bg-input); border: 1px solid var(--border);
-      border-radius: 6px; font-size: 11px; color: #cbd5e1;
-    }
-    .permit-strip span strong { color: #f8fafc; font-family: var(--font-mono); }
-
-    /* 4 KPI Metrics */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 8px; }
-    .kpi-box {
+    .spec-cell {
       background: var(--bg-input); border: 1px solid var(--border);
-      border-radius: var(--radius-sm); padding: 7px 9px;
+      border-radius: 6px; padding: 6px 8px;
     }
-    .kpi-lbl { font-size: 10.5px; color: var(--text-secondary); }
-    .kpi-val { font-family: var(--font-mono); font-size: 15px; font-weight: 700; margin-top: 2px; }
-    .kpi-sub { font-size: 10.5px; color: var(--text-muted); margin-top: 1px; }
+    .spec-lbl { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .spec-val { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: #f8fafc; margin-top: 2px; }
 
-    /* Sliders */
-    .slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 11px; }
-    .sl-item label {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; color: var(--text-secondary); margin-bottom: 3px; font-weight: 600;
+    /* Flood Possibility & WHEN Card */
+    .poss-banner {
+      border-radius: 8px; padding: 10px 11px;
+      display: flex; flex-direction: column; gap: 6px;
     }
-    .sl-item label span.sl-num { font-family: var(--font-mono); color: #f8fafc; }
-    .sl-item input[type="range"] { width: 100%; accent-color: var(--cyan); height: 4px; cursor: pointer; }
-    .sl-item select {
-      width: 100%; padding: 4px 6px; background: var(--bg-input);
-      border: 1px solid var(--border-strong); border-radius: 5px;
-      color: var(--text-primary); font-size: 11.5px; font-family: var(--font-sans);
+    .poss-safe { background: rgba(16,185,129,0.10); border: 1px solid rgba(16,185,129,0.38); }
+    .poss-warn { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.45); }
+    .poss-crit { background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.5); }
+
+    .poss-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .poss-pct { font-family: var(--font-mono); font-size: 20px; font-weight: 700; }
+    .poss-when { font-size: 12px; font-weight: 600; color: #f8fafc; }
+    .poss-detail { font-size: 11.5px; color: #cbd5e1; line-height: 1.45; }
+
+    /* 7-Day Forecast Strip */
+    .fc-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px;
+    }
+    .fc-day {
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 3px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .fc-day.peak { border-color: rgba(56,189,248,0.65); background: rgba(56,189,248,0.08); }
+    .fc-dname { font-size: 10px; font-weight: 700; color: var(--text-secondary); }
+    .fc-ddate { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); }
+    .fc-prob { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--cyan); }
+    .fc-bar-bg { width: 82%; height: 4px; background: rgba(148,163,184,0.2); border-radius: 2px; overflow: hidden; }
+    .fc-bar-fill { height: 100%; border-radius: 2px; }
+    .fc-mm { font-family: var(--font-mono); font-size: 10px; color: #cbd5e1; }
+
+    .chart-box-sm { position: relative; height: 145px; width: 100%; }
+    .chart-box { position: relative; height: 245px; width: 100%; }
+
+    /* Rainfall Threshold Engineering Table */
+    .thresh-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .tk-box {
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 6px; padding: 7px 8px;
+    }
+    .tk-lbl { font-size: 10px; color: var(--text-secondary); line-height: 1.25; }
+    .tk-val { font-family: var(--font-mono); font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .tk-sub { font-size: 9.5px; color: var(--text-muted); margin-top: 1px; }
+
+    .eng-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .eng-table th {
+      text-align: left; padding: 5px 5px; color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-strong); font-size: 10px; font-weight: 700;
+    }
+    .eng-table td { padding: 5.5px 5px; border-bottom: 1px solid var(--border); font-family: var(--font-mono); }
+    .eng-table td:last-child { font-family: var(--font-sans); font-weight: 600; }
+    .eng-table tr:last-child td { border-bottom: none; }
+
+    /* Optional equipment adjustment disclosure */
+    details.equip-tune {
+      margin-top: 8px; background: var(--bg-input);
+      border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px;
+    }
+    details.equip-tune summary {
+      cursor: pointer; font-size: 11px; font-weight: 600; color: var(--cyan); user-select: none;
+    }
+    .tune-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .tune-item label { display: block; font-size: 10px; color: var(--text-secondary); margin-bottom: 3px; }
+    .tune-item input {
+      width: 100%; padding: 4px 6px; background: var(--bg-card); border: 1px solid var(--border-strong);
+      border-radius: 4px; color: #f8fafc; font-family: var(--font-mono); font-size: 11.5px;
     }
 
-    .btn-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-    .btn-sm {
-      padding: 5px 9px; border-radius: 5px; border: 1px solid var(--border-strong);
-      background: rgba(255,255,255,0.06); color: var(--text-primary);
-      font-family: var(--font-sans); font-size: 11px; font-weight: 600; cursor: pointer;
-    }
-    .btn-sm:hover { background: var(--cyan); color: #07131f; border-color: var(--cyan); }
-    .btn-fix { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.55); color: #6ee7b7; }
-    .btn-fix:hover { background: var(--emerald); color: #07131f; }
+    .drain-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 11.5px; }
+    .drain-cell { background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; padding: 7px 8px; }
 
-    .adv-box { padding: 8px 10px; border-radius: 6px; font-size: 11.5px; display: flex; flex-direction: column; gap: 5px; }
-    .adv-crit { background: rgba(239,68,68,0.13); border: 1px solid rgba(239,68,68,0.45); color: #fecaca; }
-    .adv-warn { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4); color: #fde68a; }
-    .adv-safe { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.4); color: #a7f3d0; }
-
-    .drain-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; font-size: 11.5px; }
-    .drain-cell { background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; }
-
-    /* Charts & Table */
-    .chart-box { position: relative; height: 255px; width: 100%; }
     .mini-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-    .mini-table th {
-      text-align: left; padding: 6px 4px; color: var(--text-secondary);
-      border-bottom: 1px solid var(--border-strong); font-size: 10.5px;
-    }
+    .mini-table th { text-align: left; padding: 6px 4px; color: var(--text-secondary); border-bottom: 1px solid var(--border-strong); font-size: 10.5px; }
     .mini-table td { padding: 5.5px 4px; border-bottom: 1px solid var(--border); font-family: var(--font-mono); }
     .mini-table td:first-child { font-family: var(--font-sans); font-weight: 600; }
     .mini-table tbody tr { cursor: pointer; }
     .mini-table tbody tr:hover { background: var(--bg-card-hover); }
+
+    .btn-sm {
+      padding: 4px 9px; border-radius: 5px; border: 1px solid var(--border-strong);
+      background: rgba(255,255,255,0.06); color: var(--text-primary);
+      font-family: var(--font-sans); font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .btn-sm:hover { background: var(--cyan); color: #07131f; border-color: var(--cyan); }
 
     .method-list { padding-left: 16px; display: flex; flex-direction: column; gap: 6px; color: var(--text-secondary); font-size: 12px; }
     .method-list strong { color: var(--text-primary); }
@@ -309,31 +321,23 @@
     }
 
     /* ===== MAP STAGE ===== */
-    .map-stage { flex: 1; position: relative; height: 100%; background: #0c1422; }
+    .map-stage { flex: 1; position: relative; height: 100%; background: #0b111c; }
     #map { height: 100%; width: 100%; }
 
     .map-hint {
-      position: absolute; top: 12px; left: 52px; max-width: calc(100% - 332px);
-      background: rgba(16,24,39,0.90); backdrop-filter: blur(8px);
+      position: absolute; top: 12px; left: 52px; max-width: calc(100% - 340px);
+      background: rgba(16,23,38,0.92); backdrop-filter: blur(8px);
       border: 1px solid var(--border-strong); border-radius: 999px;
-      padding: 6px 12px; font-size: 11.5px; color: #e2e8f0;
+      padding: 5px 11px; font-size: 11px; color: #e2e8f0;
       display: flex; align-items: center; gap: 7px; z-index: 600;
       box-shadow: 0 4px 14px rgba(0,0,0,0.35);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .pulse-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex-shrink: 0;
-      box-shadow: 0 0 0 0 rgba(245,158,11,0.75); animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(245,158,11,0.75); }
-      70% { box-shadow: 0 0 0 8px rgba(245,158,11,0); }
-      100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); }
+      pointer-events: none;
     }
 
     .layer-panel {
-      position: absolute; top: 12px; right: 12px; width: 258px;
-      background: rgba(16,24,39,0.93); backdrop-filter: blur(10px);
+      position: absolute; top: 12px; right: 12px; width: 256px;
+      background: rgba(16,23,38,0.93); backdrop-filter: blur(10px);
       border: 1px solid var(--border-strong); border-radius: var(--radius);
       box-shadow: var(--shadow); z-index: 650; overflow: hidden;
     }
@@ -345,17 +349,17 @@
     }
     .lp-body { padding: 9px 11px; display: flex; flex-direction: column; gap: 8px; max-height: 70vh; overflow-y: auto; }
     .layer-panel.collapsed .lp-body { display: none; }
-    .lp-sec { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 3px; }
+    .lp-sec { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 3px; }
     .lp-row { display: flex; align-items: center; gap: 7px; padding: 2.5px 0; cursor: pointer; font-size: 12px; color: var(--text-primary); }
     .lp-row input { accent-color: var(--cyan); cursor: pointer; }
     .sw { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
 
     .map-legend {
       position: absolute; bottom: 26px; left: 12px;
-      background: rgba(16,24,39,0.91); backdrop-filter: blur(8px);
+      background: rgba(16,23,38,0.92); backdrop-filter: blur(8px);
       border: 1px solid var(--border-strong); border-radius: var(--radius);
       padding: 8px 11px; z-index: 600; font-size: 11px; box-shadow: var(--shadow);
-      min-width: 200px;
+      min-width: 198px;
     }
     .leg-title { font-weight: 700; color: #f8fafc; margin-bottom: 5px; font-size: 11.5px; }
     .leg-row { display: flex; align-items: center; gap: 7px; margin-bottom: 3.5px; color: #cbd5e1; }
@@ -363,7 +367,7 @@
 
     .map-btns { position: absolute; bottom: 52px; right: 12px; display: flex; gap: 6px; z-index: 600; }
     .map-btn {
-      background: rgba(16,24,39,0.92); backdrop-filter: blur(8px);
+      background: rgba(16,23,38,0.92); backdrop-filter: blur(8px);
       border: 1px solid var(--border-strong); color: var(--text-primary);
       border-radius: 6px; padding: 6px 10px; font-size: 11.5px; font-weight: 600;
       cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.35);
@@ -372,15 +376,22 @@
 
     .cursor-bar {
       position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
-      background: rgba(10,16,28,0.82); padding: 2px 9px; border-radius: 4px;
+      background: rgba(10,16,28,0.84); padding: 2px 9px; border-radius: 4px;
       font-family: var(--font-mono); font-size: 10.5px; color: var(--text-secondary);
       z-index: 600; pointer-events: none;
     }
 
-    .leaflet-popup-content-wrapper { background: #101827; color: #f1f5f9; border: 1px solid var(--border-strong); border-radius: 9px; }
-    .leaflet-popup-tip { background: #101827; }
+    .leaflet-popup-content-wrapper { background: #101726; color: #f1f5f9; border: 1px solid var(--border-strong); border-radius: 8px; }
+    .leaflet-popup-tip { background: #101726; }
     .leaflet-popup-content { margin: 10px 12px; font-family: var(--font-sans); font-size: 12px; }
-    .leaflet-control-zoom a { background: rgba(16,24,39,0.92) !important; color: #f8fafc !important; border-color: var(--border-strong) !important; }
+    .leaflet-tooltip {
+      background: rgba(16,23,38,0.95); color: #f1f5f9;
+      border: 1px solid var(--border-strong); border-radius: 6px;
+      font-family: var(--font-sans); font-size: 11.5px; padding: 5px 8px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    .leaflet-tooltip-top::before { border-top-color: rgba(16,23,38,0.95); }
+    .leaflet-control-zoom a { background: rgba(16,23,38,0.92) !important; color: #f8fafc !important; border-color: var(--border-strong) !important; }
     .dist-lbl {
       background: transparent; border: none; color: rgba(248,250,252,0.92);
       font-family: var(--font-sans); font-size: 11px; font-weight: 700;
@@ -388,11 +399,10 @@
       pointer-events: none; white-space: nowrap;
     }
 
-    @media (max-width: 1240px) { .hdr-count { display: none; } }
-    @media (max-width: 1060px) { .storm-lbl { display: none; } }
-    @media (max-width: 880px) {
+    @media (max-width: 1220px) { .wx-hide-md { display: none; } }
+    @media (max-width: 960px) { .live-wx-strip { display: none; } }
+    @media (max-width: 860px) {
       .mobile-toggle { display: inline-flex; }
-      .storm-bar { display: none; }
       .sidebar { position: absolute; left: 0; top: 0; bottom: 0; width: 90vw; max-width: 430px; transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
     }
@@ -400,42 +410,38 @@
 </head>
 <body>
 
-  <!-- Top Header -->
+  <!-- Top Live-Weather Operations Header -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 10h18v10H3z"></path>
-          <path d="M3 15c2.5-1.5 4.5 1.5 7 0s4.5-1.5 7 0 2.5 1 4 0"></path>
-          <path d="M8 4v3M12 3v4M16 4v3"></path>
-        </svg>
-      </div>
+      <div class="brand-mark">TPE</div>
       <div>
-        <div class="brand-title" data-i18n="appTitle">Taipei Excavation Flood GIS</div>
-        <div class="brand-sub" data-i18n="appSub">All 1,278 Official Active Construction Sites • Flood &amp; Water-Storage Simulator</div>
+        <div class="brand-title" data-i18n="appTitle">Taipei Construction Flood Monitor</div>
+        <div class="brand-sub" data-i18n="appSub">Live Weather, 7-Day Forecast &amp; Active Site Flood Thresholds</div>
       </div>
     </div>
 
-    <div class="storm-bar">
-      <span class="storm-lbl" data-i18n="stormLbl">Storm:</span>
-      <button class="storm-btn" data-rain="50" type="button">50</button>
-      <button class="storm-btn" data-rain="78.8" type="button">78.8</button>
-      <button class="storm-btn" data-rain="100" type="button">100</button>
-      <button class="storm-btn active" data-rain="130" type="button">130 mm/h</button>
-      <div class="dur-wrap">
-        <span data-i18n="durLbl">Dur:</span>
-        <select id="hdrDuration">
-          <option value="1">1 hr</option>
-          <option value="2">2 hr</option>
-          <option value="3" selected>3 hr</option>
-          <option value="6">6 hr</option>
-          <option value="12">12 hr</option>
-        </select>
-      </div>
+    <!-- REAL LIVE TAIPEI WEATHER & RAINFALL OUTSIDE (Open-Meteo Live API) -->
+    <div class="live-wx-strip" id="liveWxStrip">
+      <span class="live-dot" id="liveDot"></span>
+      <div class="wx-pill"><span data-i18n="wxNowLbl">Taipei Now:</span> <strong id="wxCond">Loading...</strong></div>
+      <div class="wx-sep"></div>
+      <div class="wx-pill"><strong id="wxTemp">--°C</strong></div>
+      <div class="wx-sep"></div>
+      <div class="wx-pill"><span data-i18n="wxRainLbl">Rain:</span> <strong id="wxRain" style="color:var(--cyan);">-- mm/h</strong></div>
+      <div class="wx-sep wx-hide-md"></div>
+      <div class="wx-pill wx-hide-md"><span data-i18n="wxTodayLbl">Today:</span> <strong id="wxTodayMm">-- mm</strong></div>
+      <div class="wx-sep wx-hide-md"></div>
+      <div class="wx-pill wx-hide-md"><span data-i18n="wxHumLbl">RH:</span> <strong id="wxHum">--%</strong></div>
     </div>
 
-    <div class="topbar-right">
-      <div class="hdr-count"><span data-i18n="showingLbl">Showing:</span> <strong id="hdrVisibleCnt">1,278</strong></div>
+    <div class="mode-wrap">
+      <select id="viewMode" class="mode-select" aria-label="Evaluation Mode">
+        <option value="live" selected>Mode: Live Weather (Now)</option>
+        <option value="forecast7d">Mode: 7-Day Forecast Peak</option>
+        <option value="storm78">Stress Test: 78.8 mm/h</option>
+        <option value="storm100">Stress Test: 100 mm/h</option>
+        <option value="storm130">Stress Test: 130 mm/h</option>
+      </select>
       <div class="lang-toggle">
         <button class="lang-btn active" id="btnEn" type="button">EN</button>
         <button class="lang-btn" id="btnZh" type="button">繁中</button>
@@ -445,24 +451,24 @@
   </header>
 
   <main class="workspace">
-    <!-- Left Sidebar -->
+    <!-- Left Inspector Panel -->
     <aside class="sidebar" id="sidebar">
       <nav class="tab-bar">
-        <button class="tab-btn active" data-tab="sim" type="button" data-i18n="tabSim">Site Simulator</button>
-        <button class="tab-btn" data-tab="analytics" type="button" data-i18n="tabAnalytics">12 Districts</button>
-        <button class="tab-btn" data-tab="workflow" type="button" data-i18n="tabWorkflow">Data &amp; Method</button>
+        <button class="tab-btn active" data-tab="site" type="button" data-i18n="tabSite">Site Inspector</button>
+        <button class="tab-btn" data-tab="districts" type="button" data-i18n="tabDist">12 Districts</button>
+        <button class="tab-btn" data-tab="method" type="button" data-i18n="tabMethod">QGIS &amp; Data</button>
       </nav>
 
       <div class="sidebar-content">
 
-        <!-- TAB 1: CITYWIDE SITE EXPLORER + LIVE EXCAVATION PIT SIMULATOR -->
-        <section class="tab-pane active" id="pane-sim">
+        <!-- TAB 1: TAPPED SITE INSPECTOR + 7-DAY FORECAST + RAINFALL THRESHOLDS -->
+        <section class="tab-pane active" id="pane-site">
 
-          <!-- Search + District + Phase Filters -->
+          <!-- Search & Filter Active Taipei Sites -->
           <div class="card">
             <div class="card-hdr">
-              <div class="card-title" data-i18n="filterTitle">Filter 1,278 Official Taipei Sites</div>
-              <button class="custom-site-btn" id="btnCustomMode" type="button" data-i18n="btnCustom">+ Test Custom Lot</button>
+              <div class="card-title" data-i18n="filterTitle">Active Construction Sites in Taipei</div>
+              <span style="font-family:var(--font-mono); font-size:11px; color:var(--cyan);" id="visibleBadge">1,278</span>
             </div>
 
             <div class="search-row">
@@ -471,152 +477,104 @@
                 <button class="search-clear" id="searchClear" type="button">&times;</button>
                 <div class="search-results" id="searchResults"></div>
               </div>
-              <select id="districtFilter" class="dist-select" aria-label="Filter by District"></select>
+              <select id="districtFilter" class="dist-select" aria-label="District"></select>
             </div>
 
-            <div class="filter-pills" id="phasePills">
+            <div class="filter-pills">
               <button class="f-pill active" data-flt="all" type="button" data-i18n="fltAll">All (1,278)</button>
               <button class="f-pill" data-flt="excavating" type="button" data-i18n="fltExcav">Excavating (255)</button>
               <button class="f-pill" data-flt="deep" type="button" data-i18n="fltDeep">Deep B3+ (604)</button>
-              <button class="f-pill" data-flt="crit" type="button" data-i18n="fltCrit">Critical Risk (205)</button>
+              <button class="f-pill" data-flt="flood130" type="button" data-i18n="fltF130">Flood-Prone (267)</button>
               <button class="f-pill" data-flt="pw" type="button" data-i18n="fltPw">Public Works (115)</button>
             </div>
-
-            <div style="font-size:10.5px; color:var(--text-muted); margin-top:8px;" data-i18n="hotspotsLbl">Highest-Risk Active Excavations (Click to Inspect):</div>
-            <div class="quick-list" id="quickHotspots"></div>
           </div>
 
-          <!-- Active Real Construction Site + Live Pit Cross-Section -->
+          <!-- Selected Site Official Info + Live Flood Possibility & Timing ("WHEN") -->
           <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
+            <div class="site-hdr">
               <div style="min-width:0;">
-                <div style="font-size:13.5px; font-weight:700; color:#f8fafc;" id="simSiteName">—</div>
-                <div style="font-size:11px; color:var(--text-secondary); margin-top:2px;" id="simSiteMeta">—</div>
+                <div class="site-title" id="siteTitle">—</div>
+                <div class="site-sub" id="siteSub">—</div>
               </div>
               <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;">
-                <span id="simRiskBadge"></span>
-                <span id="simPhaseBadge"></span>
+                <span id="siteStatusBadge"></span>
+                <span id="siteStageBadge"></span>
               </div>
             </div>
 
-            <!-- Official Permit Engineering Specs Strip -->
-            <div class="permit-strip" id="permitStrip"></div>
+            <!-- Official Permit Specs Grid -->
+            <div class="spec-grid" id="specGrid"></div>
 
-            <!-- Live SVG Cross-Section of Excavation Pit Filling with Water -->
-            <div class="pit-diagram-wrap">
-              <svg id="pitSvg" viewBox="0 0 400 172" xmlns="http://www.w3.org/2000/svg"></svg>
-            </div>
-
-            <!-- 4 Engineering Water-Balance KPIs -->
-            <div class="kpi-grid">
-              <div class="kpi-box">
-                <div class="kpi-lbl" data-i18n="kRainIn">Direct Rain Into Pit</div>
-                <div class="kpi-val" id="kRainVal" style="color:var(--cyan);">—</div>
-                <div class="kpi-sub" id="kRainSub">—</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-lbl" data-i18n="kOvertop">Street Overtopping In</div>
-                <div class="kpi-val" id="kOverVal">—</div>
-                <div class="kpi-sub" id="kOverSub">—</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-lbl" data-i18n="kStored">Net Water Stored in Pit</div>
-                <div class="kpi-val" id="kStoredVal">—</div>
-                <div class="kpi-sub" id="kStoredSub">—</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-lbl" data-i18n="kDrain">Time to Drain Pit</div>
-                <div class="kpi-val" id="kDrainVal">—</div>
-                <div class="kpi-sub" id="kDrainSub">—</div>
-              </div>
-            </div>
-
-            <div id="simAdvisory"></div>
+            <!-- Flood Possibility (%) & WHEN Card -->
+            <div id="possBanner"></div>
           </div>
 
-          <!-- Interactive What-If Engineering Sliders -->
+          <!-- 7-Day Site Weather Forecast & Rain Probability (Open-Meteo Live Per-Site) -->
           <div class="card">
             <div class="card-hdr">
-              <div class="card-title" data-i18n="ctrlTitle">Excavation &amp; Flood-Prep Simulator</div>
-              <button class="btn-sm" id="btnResetSite" type="button" data-i18n="btnResetPermit">Reset Permit Specs</button>
+              <div class="card-title" data-i18n="fcTitle">7-Day Site Weather &amp; Rain Probability</div>
+              <span style="font-family:var(--font-mono); font-size:10.5px; color:var(--text-muted);" id="fcUpdated" data-i18n="fcSource">Open-Meteo Live</span>
             </div>
-            <div class="slider-grid">
-              <div class="sl-item">
-                <label><span data-i18n="slPhase">Construction Phase</span></label>
-                <select id="slPhase">
-                  <option value="Planned">Planned (Pre-Excavation)</option>
-                  <option value="Excavating">Excavating (Open Pit)</option>
-                  <option value="Post-Excavation">Post-Excavation (Basement)</option>
-                </select>
-              </div>
-              <div class="sl-item">
-                <label><span data-i18n="slRain">Rainfall Intensity</span><span class="sl-num" id="vRain">130 mm/h</span></label>
-                <input type="range" id="slRain" min="20" max="150" step="2" value="130" />
-              </div>
-              <div class="sl-item">
-                <label><span data-i18n="slCurb">Site Barrier / Sandbags</span><span class="sl-num" id="vCurb">35 cm</span></label>
-                <input type="range" id="slCurb" min="0" max="180" step="5" value="35" />
-              </div>
-              <div class="sl-item">
-                <label><span data-i18n="slPump">Dewatering Pumps</span><span class="sl-num" id="vPump">180 m³/h</span></label>
-                <input type="range" id="slPump" min="20" max="1500" step="20" value="180" />
-              </div>
-              <div class="sl-item">
-                <label><span data-i18n="slSump">On-Site Sump / Storage</span><span class="sl-num" id="vSump">350 m³</span></label>
-                <input type="range" id="slSump" min="50" max="3000" step="50" value="350" />
-              </div>
-              <div class="sl-item">
-                <label><span data-i18n="slDepth">Excavation Depth</span><span class="sl-num" id="vDepth">19.8 m</span></label>
-                <input type="range" id="slDepth" min="2" max="32" step="0.5" value="19.8" />
-              </div>
-              <div class="sl-item" style="grid-column: span 2;">
-                <label><span data-i18n="slArea">Basement Excavation Footprint</span><span class="sl-num" id="vArea">14,013 m²</span></label>
-                <input type="range" id="slArea" min="100" max="25000" step="100" value="14013" />
-              </div>
-            </div>
-            <div class="btn-row">
-              <button class="btn-sm btn-fix" id="btnAutoMitigate" type="button" data-i18n="btnAutoFix">Auto-Size Safe Barrier &amp; Pumps</button>
-            </div>
+            <div class="fc-grid" id="fcStrip"></div>
+            <div class="chart-box-sm"><canvas id="chForecast"></canvas></div>
           </div>
 
-          <!-- Hydrological Context -->
+          <!-- Rainfall Flood Threshold Analysis (Intensity & Duration that Floods This Site) -->
           <div class="card">
             <div class="card-hdr">
-              <div class="card-title" data-i18n="hydroTitle">QGIS Hydrological &amp; Historical Context</div>
+              <div class="card-title" data-i18n="threshTitle">Rainfall Threshold to Flood This Site</div>
             </div>
-            <div class="drain-info-grid" id="hydroGrid"></div>
+            <div class="thresh-kpis" id="threshKpis"></div>
+            <table class="eng-table">
+              <thead>
+                <tr>
+                  <th data-i18n="thInt">Rain Intensity</th>
+                  <th data-i18n="thDur">Time to Overflow Sump</th>
+                  <th data-i18n="thStr">Street Depth</th>
+                  <th data-i18n="thRes">Site Status</th>
+                </tr>
+              </thead>
+              <tbody id="idfTableBody"></tbody>
+            </table>
+
+            <!-- Optional Engineering Parameter Tuning -->
+            <details class="equip-tune">
+              <summary data-i18n="tuneSummary">Adjust Site Barrier, Pumps &amp; Sump Parameters</summary>
+              <div class="tune-grid">
+                <div class="tune-item"><label data-i18n="tuneCurb">Barrier (cm)</label><input type="number" id="inCurb" min="0" max="200" step="5" /></div>
+                <div class="tune-item"><label data-i18n="tunePump">Pumps (m³/h)</label><input type="number" id="inPump" min="10" max="2000" step="10" /></div>
+                <div class="tune-item"><label data-i18n="tuneSump">Sump (m³)</label><input type="number" id="inSump" min="20" max="5000" step="20" /></div>
+              </div>
+            </details>
           </div>
+
+          <!-- Drainage Catchment, Nearest Pumping Station & 300m Flood History -->
+          <div class="card">
+            <div class="card-hdr">
+              <div class="card-title" data-i18n="hydroTitle">QGIS Drainage &amp; Historical Flood Context</div>
+            </div>
+            <div class="drain-grid" id="hydroGrid"></div>
+          </div>
+
         </section>
 
-        <!-- TAB 2: 12-DISTRICT ANALYTICS & CHARTS -->
-        <section class="tab-pane" id="pane-analytics">
+        <!-- TAB 2: 12-DISTRICT OVERVIEW -->
+        <section class="tab-pane" id="pane-districts">
           <div class="card">
             <div class="card-hdr">
-              <div class="card-title" data-i18n="choroTitle">12-District Thematic Choropleth</div>
-              <button class="btn-sm" id="btnExportCsv" type="button" data-i18n="exportCsv">Export Filtered CSV</button>
+              <div class="card-title" data-i18n="ch1Title">Active Sites by Construction Stage (12 Districts)</div>
+              <button class="btn-sm" id="btnExportCsv" type="button" data-i18n="exportCsv">Export CSV</button>
             </div>
-            <select id="choroSelect" class="sl-item" style="width:100%; padding:6px 8px; background:var(--bg-input); border:1px solid var(--border-strong); border-radius:6px; color:var(--text-primary); font-size:12px;">
-              <option value="flood130_pct">130 mm/h Flood-Exposed Sites (%)</option>
-              <option value="crit_risk">Critical-Risk Construction Sites (Count)</option>
-              <option value="excavating">Currently Excavating Sites (Count)</option>
-              <option value="deep_b3_plus">Deep Excavations B3+ (Count)</option>
-              <option value="total_sites">Total Active Building Sites</option>
-              <option value="none">Outline Only (Transparent)</option>
-            </select>
+            <div class="chart-box"><canvas id="chDistPhases"></canvas></div>
           </div>
 
           <div class="card">
-            <div class="card-hdr"><div class="card-title" data-i18n="ch1Title">Active Construction Sites by Phase (12 Districts)</div></div>
-            <div class="chart-box"><canvas id="chPhases"></canvas></div>
+            <div class="card-hdr"><div class="card-title" data-i18n="ch2Title">130 mm/h Flood-Exposed Sites (%) by District</div></div>
+            <div class="chart-box"><canvas id="chDistFlood"></canvas></div>
           </div>
 
           <div class="card">
-            <div class="card-hdr"><div class="card-title" data-i18n="ch2Title">130 mm/h Flood-Exposed Building Sites (%)</div></div>
-            <div class="chart-box"><canvas id="chFloodPct"></canvas></div>
-          </div>
-
-          <div class="card">
-            <div class="card-hdr"><div class="card-title" data-i18n="tblTitle">12-District Excavation Flood Summary (Click Row)</div></div>
+            <div class="card-hdr"><div class="card-title" data-i18n="tblTitle">12-District Summary (Click Row to Zoom)</div></div>
             <div style="overflow-x:auto;">
               <table class="mini-table">
                 <thead>
@@ -626,7 +584,6 @@
                     <th data-i18n="thExc">Excav</th>
                     <th data-i18n="thB3">B3+</th>
                     <th data-i18n="thF130">F130%</th>
-                    <th data-i18n="thCrit">Crit</th>
                   </tr>
                 </thead>
                 <tbody id="distTableBody"></tbody>
@@ -635,32 +592,31 @@
           </div>
         </section>
 
-        <!-- TAB 3: DATA SOURCES & ENGINEERING METHODOLOGY -->
-        <section class="tab-pane" id="pane-workflow">
+        <!-- TAB 3: HOW QGIS CONNECTS TO THIS WEB GIS + OFFICIAL DATA SOURCES -->
+        <section class="tab-pane" id="pane-method">
           <div class="card">
-            <div class="card-hdr"><div class="card-title" data-i18n="srcTitle">100% Official Taipei City Government Datasets</div></div>
+            <div class="card-hdr"><div class="card-title" data-i18n="qgisConnTitle">How Your QGIS Work Powers This Web GIS</div></div>
+            <ul class="method-list" id="qgisConnList"></ul>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><div class="card-title" data-i18n="srcTitle">Live APIs &amp; Official Taipei Open Data</div></div>
             <ul class="method-list" id="srcList"></ul>
           </div>
 
           <div class="card">
-            <div class="card-hdr"><div class="card-title" data-i18n="wfTitle">QGIS + GDAL Spatial Engineering Pipeline</div></div>
-            <ul class="method-list" id="wfList"></ul>
-          </div>
-
-          <div class="card">
-            <div class="card-hdr"><div class="card-title" data-i18n="fmTitle">Excavation Pit Water-Balance &amp; Overtopping Model</div></div>
+            <div class="card-hdr"><div class="card-title" data-i18n="fmTitle">Rainfall Threshold &amp; Flood Possibility Formulas</div></div>
             <div class="formula-box">
-              1. Direct Rain Into Excavation Pit (m³):<br/>
-              &nbsp;&nbsp;&nbsp;V_rain = A_pit × (I / 1000) × t × f_phase<br/>
-              &nbsp;&nbsp;&nbsp;(Excavating=1.00, Planned=0.75, Post-Excavation ramp=0.30)<br/><br/>
-              2. Street Flood Overtopping Through Site Gate (m³):<br/>
-              &nbsp;&nbsp;&nbsp;h_over = max(0, d_street − h_curb)  [meters]<br/>
-              &nbsp;&nbsp;&nbsp;Q_over = 1.55 × 6m × (h_over)^1.5 × 3600 × 0.45<br/><br/>
-              3. Net Water Stored &amp; Pit Recovery:<br/>
-              &nbsp;&nbsp;&nbsp;V_stored = max(0, V_rain + V_over − Q_pump × t)<br/>
-              &nbsp;&nbsp;&nbsp;d_pit_water = V_stored / A_pit   |   t_drain = V_stored / Q_pump<br/><br/>
-              4. Design Barrier &amp; Pump Mitigation:<br/>
-              &nbsp;&nbsp;&nbsp;H_barrier = max(30, d_street_cm + 30 cm freeboard)
+              1. Sustained Pump Limit (mm/h):<br/>
+              &nbsp;&nbsp;&nbsp;I_pump = (Q_pump / A_eff) × 1000<br/><br/>
+              2. Time to Overflow Sump at Rain Intensity I (hrs):<br/>
+              &nbsp;&nbsp;&nbsp;T_overflow = V_sump / [A_eff·(I/1000) − Q_pump]  (when I &gt; I_pump)<br/><br/>
+              3. Street Overtopping Threshold I_street (mm/h):<br/>
+              &nbsp;&nbsp;&nbsp;Interpolated from official 78.8 / 100 / 130 mm/h Taipei flood maps<br/>
+              &nbsp;&nbsp;&nbsp;where street flood depth ≥ site perimeter barrier (curb_cm).<br/><br/>
+              4. 7-Day Flood Possibility &amp; Timing ("WHEN"):<br/>
+              &nbsp;&nbsp;&nbsp;Checks all 168 hourly Open-Meteo forecast intervals against<br/>
+              &nbsp;&nbsp;&nbsp;I_pump, I_sump_1h, and I_street + 300 m historical flood exposure.
             </div>
           </div>
         </section>
@@ -668,19 +624,18 @@
       </div>
     </aside>
 
-    <!-- Map Canvas -->
+    <!-- Map Canvas (Strictly Focused on Taipei City!) -->
     <section class="map-stage">
       <div id="map"></div>
 
-      <div class="map-hint" id="mapHintBar">
-        <span class="pulse-dot"></span>
-        <span id="mapHintText" data-i18n="mapHint">Click any of Taipei's 1,278 real construction sites to simulate excavation flooding</span>
+      <div class="map-hint">
+        <span id="mapHintText" data-i18n="mapHint">Zoom in for exact site footprints • Tap any polygon for 7-day forecast &amp; flood threshold</span>
       </div>
 
-      <!-- Floating Layer Control -->
+      <!-- Layer Control -->
       <div class="layer-panel" id="layerPanel">
         <div class="lp-hdr" id="lpToggle">
-          <span data-i18n="lpTitle">Map Layers &amp; Basemaps</span>
+          <span data-i18n="lpTitle">Map Layers &amp; Weather</span>
           <span id="lpChev" style="color:var(--text-secondary);">▾</span>
         </div>
         <div class="lp-body">
@@ -693,290 +648,257 @@
           </div>
 
           <div style="border-top:1px solid var(--border); padding-top:7px;">
-            <div class="lp-sec" data-i18n="secSites">Official Taipei Construction Sites</div>
-            <label class="lp-row"><input type="checkbox" id="chkBuildings" checked /><span class="sw" style="background:#ef4444; border-radius:50%;"></span><span data-i18n="lyrBldg">Active Building Sites (1,163)</span></label>
-            <label class="lp-row"><input type="checkbox" id="chkPubWorks" checked /><span class="sw" style="background:#a78bfa;"></span><span data-i18n="lyrPw">Municipal Public Works (115)</span></label>
-            <label class="lp-row"><input type="checkbox" id="chkDistricts" checked /><span class="sw" style="background:transparent; border:1.5px solid #94a3b8;"></span><span data-i18n="lyrDist">12 Taipei Districts (2025)</span></label>
+            <div class="lp-sec" data-i18n="secLive">Live Weather &amp; Construction Sites</div>
+            <label class="lp-row"><input type="checkbox" id="chkRadar" checked /><span class="sw" style="background:#06b6d4;"></span><span data-i18n="lyrRadar">Live Rain Radar (Real-Time)</span></label>
+            <label class="lp-row"><input type="checkbox" id="chkBuildings" checked /><span class="sw" style="background:#10b981;"></span><span data-i18n="lyrBldg">Active Building Polygons (1,163)</span></label>
+            <label class="lp-row"><input type="checkbox" id="chkPubWorks" checked /><span class="sw" style="background:#a78bfa;"></span><span data-i18n="lyrPw">Public Works Areas (115)</span></label>
+            <label class="lp-row"><input type="checkbox" id="chkDistricts" checked /><span class="sw" style="background:transparent; border:1.5px solid #94a3b8;"></span><span data-i18n="lyrDist">Taipei &amp; 12 District Boundaries</span></label>
           </div>
 
           <div style="border-top:1px solid var(--border); padding-top:7px;">
-            <div class="lp-sec" data-i18n="secTaipei">Taipei Hydraulic Office Hazards</div>
-            <label class="lp-row"><input type="checkbox" id="chkFloodSim" checked /><span class="sw" style="background:#38bdf8;"></span><span data-i18n="lyrSim">Active Storm Flood Layer</span></label>
+            <div class="lp-sec" data-i18n="secHydro">Taipei Hydraulic Office Reference</div>
+            <label class="lp-row"><input type="checkbox" id="chkFloodSim" /><span class="sw" style="background:#38bdf8;"></span><span data-i18n="lyrSim">Storm Flood Simulation Map</span></label>
             <label class="lp-row"><input type="checkbox" id="chkHist" /><span class="sw" style="background:#6366f1;"></span><span data-i18n="lyrHist">Historical Floods (739)</span></label>
-            <label class="lp-row"><input type="checkbox" id="chkProne" checked /><span class="sw" style="background:#ec4899;"></span><span data-i18n="lyrProne">Flood-Prone Zones (9)</span></label>
+            <label class="lp-row"><input type="checkbox" id="chkProne" /><span class="sw" style="background:#ec4899;"></span><span data-i18n="lyrProne">Chronic Flood-Prone Zones (9)</span></label>
             <label class="lp-row"><input type="checkbox" id="chkPumps" /><span class="sw" style="background:#f97316; border-radius:50%;"></span><span data-i18n="lyrPumps">Pumping Stations (88)</span></label>
             <label class="lp-row"><input type="checkbox" id="chkCatch" /><span class="sw" style="background:transparent; border:1.5px solid #f43f5e;"></span><span data-i18n="lyrCatch">Drainage Catchments (80)</span></label>
           </div>
         </div>
       </div>
 
-      <!-- Legend -->
       <div class="map-legend" id="mapLegend"></div>
 
-      <!-- Map Buttons -->
       <div class="map-btns">
-        <button class="map-btn" id="btnFitAll" type="button" data-i18n="btnFitAll">Reset Taipei View</button>
-        <button class="map-btn" id="btnZoomSite" type="button" data-i18n="btnZoomSite">Zoom to Active Site</button>
+        <button class="map-btn" id="btnFitTaipei" type="button" data-i18n="btnFitTaipei">Full Taipei Boundary</button>
+        <button class="map-btn" id="btnZoomSite" type="button" data-i18n="btnZoomSite">Zoom to Selected Site</button>
       </div>
 
-      <div class="cursor-bar" id="cursorCoords">WGS84: 25.05400°N, 121.54900°E</div>
+      <div class="cursor-bar" id="cursorCoords">Taipei WGS84: 25.05690°N, 121.55080°E</div>
     </section>
   </main>
 
   <script>
     // =========================================================================
-    // 1. BILINGUAL I18N (EN / 繁體中文)
+    // 1. BILINGUAL I18N (EN / 繁體中文) & WMO WEATHER CODES
     // =========================================================================
+    const WMO_TEXT = {
+      0: ["Clear Sky", "晴朗"],
+      1: ["Mainly Clear", "大致晴朗"],
+      2: ["Partly Cloudy", "多雲時晴"],
+      3: ["Overcast", "陰天"],
+      45: ["Fog", "霧"], 48: ["Rime Fog", "濃霧"],
+      51: ["Light Drizzle", "毛毛細雨"], 53: ["Moderate Drizzle", "細雨"], 55: ["Dense Drizzle", "較密細雨"],
+      61: ["Light Rain", "小雨"], 63: ["Moderate Rain", "中雨"], 65: ["Heavy Rain", "大雨"],
+      80: ["Rain Showers", "短暫陣雨"], 81: ["Heavy Showers", "陣雨"], 82: ["Violent Showers", "強陣雨"],
+      95: ["Thunderstorm", "雷雨"], 96: ["Severe T-Storm", "強雷雨"], 99: ["Extreme T-Storm", "劇烈雷雨"]
+    };
+    function wmoLabel(code) {
+      const pair = WMO_TEXT[code] || (code >= 60 ? ["Rain", "降雨"] : (code >= 50 ? ["Drizzle", "細雨"] : ["Cloudy", "多雲"]));
+      return state.lang === "zh" ? pair[1] : pair[0];
+    }
+
     const I18N = {
       en: {
-        appTitle: "Taipei Excavation Flood GIS",
-        appSub: "All 1,278 Official Active Construction Sites • Flood & Water-Storage Simulator",
-        stormLbl: "Storm:",
-        durLbl: "Dur:",
-        showingLbl: "Sites:",
-        tabSim: "Site Simulator",
-        tabAnalytics: "12 Districts",
-        tabWorkflow: "Data & Method",
-        filterTitle: "Filter 1,278 Official Taipei Sites",
-        btnCustom: "+ Test Custom Lot",
-        btnCustomOn: "Click Taipei Map...",
+        appTitle: "Taipei Construction Flood Monitor",
+        appSub: "Live Weather, 7-Day Forecast & Active Site Flood Thresholds",
+        wxNowLbl: "Taipei Now:", wxRainLbl: "Rain:", wxTodayLbl: "Today:", wxHumLbl: "RH:",
+        tabSite: "Site Inspector", tabDist: "12 Districts", tabMethod: "QGIS & Data",
+        filterTitle: "Active Construction Sites in Taipei",
         searchPh: "Search road, permit (113建字...), or project...",
-        fltAll: "All (1,278)",
-        fltExcav: "Excavating (255)",
-        fltDeep: "Deep B3+ (604)",
-        fltCrit: "Critical (205)",
-        fltPw: "Public Works (115)",
-        hotspotsLbl: "Highest-Risk Active Excavations (Click to Inspect):",
-        kRainIn: "Direct Rain Into Pit",
-        kOvertop: "Street Overtopping In",
-        kStored: "Net Water Stored in Pit",
-        kDrain: "Time to Drain Pit",
-        ctrlTitle: "Excavation & Flood-Prep Simulator",
-        btnResetPermit: "Reset Permit Specs",
-        slPhase: "Construction Phase",
-        slRain: "Rainfall Intensity",
-        slCurb: "Site Barrier / Sandbags",
-        slPump: "Dewatering Pumps",
-        slSump: "On-Site Sump / Storage",
-        slDepth: "Excavation Depth",
-        slArea: "Basement Excavation Footprint",
-        btnAutoFix: "Auto-Size Safe Barrier & Pumps",
-        hydroTitle: "QGIS Hydrological & Historical Context",
-        choroTitle: "12-District Thematic Choropleth",
-        exportCsv: "Export Filtered CSV",
-        ch1Title: "Active Construction Sites by Phase (12 Districts)",
-        ch2Title: "130 mm/h Flood-Exposed Building Sites (%)",
-        tblTitle: "12-District Excavation Flood Summary (Click Row)",
-        thDist: "District", thTot: "Sites", thExc: "Excav", thB3: "B3+", thF130: "F130%", thCrit: "Crit",
-        srcTitle: "100% Official Taipei City Government Datasets",
-        wfTitle: "QGIS + GDAL Spatial Engineering Pipeline",
-        fmTitle: "Excavation Pit Water-Balance & Overtopping Model",
-        mapHint: "Click any of Taipei's 1,278 real construction sites to simulate excavation flooding",
-        mapHintCustom: "CUSTOM MODE: Click anywhere in Taipei to simulate a brand-new excavation pit!",
-        lpTitle: "Map Layers & Basemaps",
-        secBm: "Basemap",
-        bmNlsc: "Taiwan NLSC Street Map",
-        bmSat: "Google Satellite",
-        bmPhoto: "Taiwan NLSC Orthophoto",
-        bmDark: "Esri Dark Gray",
-        secSites: "Official Taipei Construction Sites",
-        lyrBldg: "Active Building Sites (1,163)",
-        lyrPw: "Municipal Public Works (115)",
-        lyrDist: "12 Taipei Districts (2025)",
-        secTaipei: "Taipei Hydraulic Office Hazards",
-        lyrSim: "Active Storm Flood Layer",
+        fltAll: "All (1,278)", fltExcav: "Excavating (255)", fltDeep: "Deep B3+ (604)",
+        fltF130: "Flood-Prone (267)", fltPw: "Public Works (115)",
+        fcTitle: "7-Day Site Weather & Rain Probability",
+        fcSource: "Open-Meteo Live",
+        threshTitle: "Rainfall Threshold to Flood This Site",
+        thInt: "Rain Intensity", thDur: "Time to Fill Sump", thStr: "Street Flood", thRes: "Assessment",
+        tuneSummary: "Adjust Site Barrier, Pumps & Sump Parameters",
+        tuneCurb: "Barrier (cm)", tunePump: "Pumps (m³/h)", tuneSump: "Sump (m³)",
+        hydroTitle: "QGIS Drainage & Historical Flood Context",
+        ch1Title: "Active Sites by Construction Stage (12 Districts)",
+        ch2Title: "130 mm/h Flood-Exposed Sites (%) by District",
+        tblTitle: "12-District Summary (Click Row to Zoom)",
+        exportCsv: "Export CSV",
+        thDist: "District", thTot: "Sites", thExc: "Excav", thB3: "B3+", thF130: "F130%",
+        qgisConnTitle: "How Your QGIS Work Powers This Web GIS",
+        srcTitle: "Live APIs & Official Taipei Open Data",
+        fmTitle: "Rainfall Threshold & Flood Possibility Formulas",
+        mapHint: "Zoom in for exact site footprints • Tap any polygon for 7-day forecast & flood threshold",
+        lpTitle: "Map Layers & Weather",
+        secBm: "Basemap", bmNlsc: "Taiwan NLSC Street Map", bmSat: "Google Satellite", bmPhoto: "Taiwan NLSC Orthophoto", bmDark: "Esri Dark Gray",
+        secLive: "Live Weather & Construction Sites",
+        lyrRadar: "Live Rain Radar (Real-Time)",
+        lyrBldg: "Active Building Polygons (1,163)",
+        lyrPw: "Public Works Areas (115)",
+        lyrDist: "Taipei & 12 District Boundaries",
+        secHydro: "Taipei Hydraulic Office Reference",
+        lyrSim: "Storm Flood Simulation Map",
         lyrHist: "Historical Floods (739)",
-        lyrProne: "Flood-Prone Zones (9)",
+        lyrProne: "Chronic Flood-Prone Zones (9)",
         lyrPumps: "Pumping Stations (88)",
         lyrCatch: "Drainage Catchments (80)",
-        btnFitAll: "Reset Taipei View",
-        btnZoomSite: "Zoom to Active Site",
-        riskCrit: "CRITICAL RISK",
-        riskHigh: "HIGH FLOOD RISK",
-        riskWarn: "MODERATE RISK",
-        riskSafe: "CONTROLLED",
-        barrierHolds: "Barrier holds ✔",
-        overtopWarn: "Overtops curb by",
-        sumpUsed: "of sump capacity",
-        pitWaterDepth: "pit bottom depth",
-        pumpsOk: "Pumps keep up ✔",
-        afterStorm: "after storm stops",
+        btnFitTaipei: "Full Taipei Boundary", btnZoomSite: "Zoom to Selected Site",
         allDists: "All 12 Districts",
-        phaseOpts: { Planned: "Planned (Pre-Excavation)", Excavating: "Excavating (Open Pit)", "Post-Excavation": "Post-Excavation (Basement)" },
-        choroOpts: {
-          flood130_pct: "130 mm/h Flood-Exposed Sites (%)",
-          crit_risk: "Critical-Risk Construction Sites (Count)",
-          excavating: "Currently Excavating Sites (Count)",
-          deep_b3_plus: "Deep Excavations B3+ (Count)",
-          total_sites: "Total Active Building Sites",
-          none: "Outline Only (Transparent)"
+        modes: {
+          live: "Mode: Live Weather (Now)",
+          forecast7d: "Mode: 7-Day Forecast Peak",
+          storm78: "Stress Test: 78.8 mm/h",
+          storm100: "Stress Test: 100 mm/h",
+          storm130: "Stress Test: 130 mm/h"
         },
-        srcItems: [
-          "<strong>Taipei Building Construction Management Office (都發局建管處, 2026-12-07):</strong> All <strong>1,163 Active New Building Construction Sites</strong> with exact TWD97 X/Y coordinates, street address, permit number, and live construction stage (<code>連續壁</code>, <code>觀測系統</code>, <code>開挖</code>, <code>地下室</code>, <code>放樣</code>, <code>屋頂板</code>).",
-          "<strong>Taipei Building Permits Registry (115年 + 歷年建造執照摘要, 2026-12-15):</strong> <strong>100.0% joined (1,163/1,163)</strong> by <code>建照號碼</code> for official basement floors (<code>B1–B8</code>), exact basement excavation area (<code>m²</code>), exact floor heights/depth (up to <code>31.2 m</code>), structure, and cost.",
-          "<strong>Taipei Public Works Dept. (工務局工程範圍圖, 2026-11-06):</strong> <strong>115 Active Municipal Public Works Projects</strong> with WGS84 coordinates, start/completion dates, and budgets.",
-          "<strong>Taipei Hydraulic Engineering Office (工務局水利處, 2026-09):</strong> Official <code>78.8 / 100 / 130 mm/h</code> flood simulations, 739 historical flood events (2000–2025), 9 chronic flood-prone zones, 80 drainage catchments, and 88 pumping stations.",
-          "<strong>MOI (2025):</strong> Official 12 Taipei City District Boundaries (<code>TOWN_MOI_1140318</code>, zero TWD67 datum shift)."
+        qgisConn: [
+          "<strong>1. Same Spatial Pipeline You Built in QGIS:</strong> The exact workflow you practiced on 7 sites — <code>Fix geometries</code>, <code>EPSG:3826</code> metric projection, <code>Join attributes by location</code> (catchments &amp; flood maps), <code>Join attributes by nearest</code> (88 pumping stations), and <code>300 m Buffer</code> historical flood summaries — was scaled up identically across <strong>all 1,163 official Taipei building polygons + 115 public works</strong>.",
+          "<strong>2. Real Official Footprints Replacing Hand-Drawn Boxes:</strong> Instead of drawing only 7 sample polygons manually, we joined Taipei's official Building Permit Footprint Shapefile (<code>臺北市建築執照套繪圖</code>, 1,077 exact real lot polygons) with official permit basement depths &amp; areas.",
+          "<strong>3. Live Weather + Forecast Connected on Top:</strong> Your QGIS spatial analysis tells us <em>how vulnerable</em> each site is (its exact flood threshold in mm/h &amp; hours); live Open-Meteo weather + RainViewer radar tells us <em>what is happening outside right now</em> and <em>when in the next 7 days</em> rain might approach that threshold!",
+          "<strong>4. Open Directly in QGIS Too:</strong> Your full polygon output is saved in <code>QGIS Analysis/taipei_all_construction_sites.gpkg</code> so you can open all 1,163 real Taipei site polygons directly inside QGIS for presentation maps."
         ],
-        wfItems: [
-          "<strong>Permit Record Linkage:</strong> Parsed 9,184 Taipei building permit XML records and matched 100% of the 1,163 active sites on <code>建照號碼</code> to derive official basement area and cumulative excavation depth.",
-          "<strong>Phase Classification:</strong> Classified all 228 official progress tags into <code>Excavating</code> (255 active deep-excavation / retaining / foundation sites), <code>Planned</code> (423), and <code>Post-Excavation</code> (485).",
-          "<strong>QGIS GDAL Metric Spatial Analysis (EPSG:3826):</strong> Tested every site's exact perimeter against 39,011 official flood polygons (78.8/100/130 mm/h), 300 m historical flood buffers, 80 catchments, and 88 pumping stations.",
-          "<strong>Dual Deliverables:</strong> Exported <code>taipei_all_construction_sites.gpkg</code> (TWD97 for QGIS presentation maps) + compact WGS84 GeoJSONs for fast 60 FPS GitHub Pages visualization."
+        srcItems: [
+          "<strong>Open-Meteo Live Weather &amp; 7-Day Forecast API:</strong> Real-time Taipei temperature, rainfall (mm/h), humidity, and per-site 168-hour precipitation probability &amp; intensity.",
+          "<strong>RainViewer Live Precipitation Radar:</strong> Real-time global/Taiwan rain radar tiles overlaid on Taipei.",
+          "<strong>Taipei Building Construction Management Office (2026-12-07):</strong> 1,163 Active New Building Sites + 100% matched official Building Permits (<code>B1–B8</code>, up to <code>31.2 m</code>) + Official Permit Footprint Polygons (<code>taipei_1151005.shp</code>).",
+          "<strong>Taipei Public Works &amp; Hydraulic Engineering Office (2026):</strong> 115 Municipal Public Works, <code>78.8 / 100 / 130 mm/h</code> flood maps, 739 historical flood events, 80 catchments, 88 pumping stations.",
+          "<strong>MOI (2025):</strong> Official Taipei City &amp; 12 District Boundaries (<code>TOWN_MOI_1140318</code>)."
         ]
       },
       zh: {
-        appTitle: "臺北市工地深開挖防洪蓄水 GIS",
-        appSub: "全臺北市 1,278 處官方施工中工地 • 開挖積水、漫淹與抽水即時模擬",
-        stormLbl: "暴雨強度：",
-        durLbl: "延時：",
-        showingLbl: "顯示工地：",
-        tabSim: "工地積水模擬",
-        tabAnalytics: "12 行政區統計",
-        tabWorkflow: "資料與方法",
-        filterTitle: "篩選全臺北市 1,278 處官方工地",
-        btnCustom: "+ 測試自訂基地",
-        btnCustomOn: "請點選臺北市地圖...",
-        searchPh: "搜尋路名地址、建照號碼（113建字...）或公共工程...",
-        fltAll: "全部 (1,278)",
-        fltExcav: "開挖基礎中 (255)",
-        fltDeep: "深開挖 B3+ (604)",
-        fltCrit: "極高風險 (205)",
-        fltPw: "公共工程 (115)",
-        hotspotsLbl: "最高風險「開挖中」真實工地（點選檢視）：",
-        kRainIn: "開挖坑直接降雨量",
-        kOvertop: "道路漫流進水量",
-        kStored: "坑內淨累積蓄水量",
-        kDrain: "雨後抽乾所需時間",
-        ctrlTitle: "開挖參數與防洪減災模擬",
-        btnResetPermit: "重設為建照原值",
-        slPhase: "施工階段",
-        slRain: "降雨強度",
-        slCurb: "工地圍籬／沙包高",
-        slPump: "現場抽水機排量",
-        slSump: "集水坑／滯洪容量",
-        slDepth: "開挖深度",
-        slArea: "地下室開挖面積",
-        btnAutoFix: "一鍵計算安全擋水與抽水配置",
-        hydroTitle: "QGIS 水文環境與歷史積水檢核",
-        choroTitle: "臺北市 12 行政區主題面量圖",
-        exportCsv: "匯出篩選工地 CSV",
-        ch1Title: "各行政區施工中建築工地階段分布（12 區）",
-        ch2Title: "各行政區受 130 mm/h 淹水影響工地比例（%）",
-        tblTitle: "臺北市 12 行政區開挖防洪統計表（點列篩選）",
-        thDist: "行政區", thTot: "工地", thExc: "開挖中", thB3: "B3+", thF130: "淹水%", thCrit: "極高",
-        srcTitle: "100% 臺北市政府官方權威開放資料",
-        wfTitle: "QGIS + GDAL 空間工程分析流程",
-        fmTitle: "深開挖坑內水量平衡與漫淹計算式",
-        mapHint: "點擊地圖上任一真實工地，立即檢視官方建照深開挖規格與降雨蓄水模擬",
-        mapHintCustom: "自訂基地模式：請點擊臺北市地圖任一位置，即時模擬新基地開挖防洪！",
-        lpTitle: "圖層控制與底圖切換",
-        secBm: "地圖底圖",
-        bmNlsc: "通用電子地圖（國土測繪中心）",
-        bmSat: "Google 衛星影像",
-        bmPhoto: "正射影像（國土測繪中心）",
-        bmDark: "深色簡約底圖 (Esri Dark)",
-        secSites: "臺北市官方施工中工地圖層",
-        lyrBldg: "新建建築工地 (1,163 處)",
-        lyrPw: "工務局公共工程 (115 處)",
-        lyrDist: "臺北市 12 行政區界 (2025)",
-        secTaipei: "臺北市水利處官方防汛圖資",
-        lyrSim: "目前降雨強度積水模擬圖",
+        appTitle: "臺北市施工工地即時氣象防洪 GIS",
+        appSub: "即時室外降雨現況、未來 7 日降雨機率與開挖淹水臨界值監測",
+        wxNowLbl: "臺北即時：", wxRainLbl: "目前雨強：", wxTodayLbl: "今日累計：", wxHumLbl: "濕度：",
+        tabSite: "工地資訊與預報", tabDist: "12 行政區統計", tabMethod: "QGIS 關聯與圖資",
+        filterTitle: "篩選全臺北市施工中工地",
+        searchPh: "搜尋路名、建照號碼（113建字...）或公共工程...",
+        fltAll: "全部 (1,278)", fltExcav: "開挖基礎中 (255)", fltDeep: "深開挖 B3+ (604)",
+        fltF130: "具淹水潛勢 (267)", fltPw: "公共工程 (115)",
+        fcTitle: "工地未來 7 日天氣與降雨機率預報",
+        fcSource: "Open-Meteo 即時預報",
+        threshTitle: "工地致災降雨臨界值（多大／多久會淹水）",
+        thInt: "降雨強度", thDur: "集水坑滿載時間", thStr: "街道淹水", thRes: "工地風險判定",
+        tuneSummary: "微調工地擋水高、抽水機排量與集水坑容量",
+        tuneCurb: "擋水高 (cm)", tunePump: "抽水機 (m³/h)", tuneSump: "集水坑 (m³)",
+        hydroTitle: "QGIS 水文排水與 300m 歷史積水資料",
+        ch1Title: "各行政區施工工地階段分布（12 區）",
+        ch2Title: "各行政區 130 mm/h 淹水潛勢工地比例（%）",
+        tblTitle: "臺北市 12 行政區統計表（點列縮放）",
+        exportCsv: "匯出 CSV",
+        thDist: "行政區", thTot: "工地", thExc: "開挖中", thB3: "B3+", thF130: "潛勢%",
+        qgisConnTitle: "本網站與您先前的 QGIS 分析有何關聯？",
+        srcTitle: "即時氣象 API 與臺北市官方開放圖資",
+        fmTitle: "工地降雨致災臨界值與淹水機率公式",
+        mapHint: "放大檢視真實工地輪廓面積 • 點擊任一施工基地查看即時天氣、7日預報與淹水門檻",
+        lpTitle: "圖層控制與即時雷達",
+        secBm: "地圖底圖", bmNlsc: "通用電子地圖（國土測繪中心）", bmSat: "Google 衛星影像", bmPhoto: "正射影像（國土測繪中心）", bmDark: "深色簡約底圖 (Esri Dark)",
+        secLive: "即時氣象與施工工地範圍",
+        lyrRadar: "即時降雨雷達回波（RainViewer）",
+        lyrBldg: "新建建築工地範圍面 (1,163)",
+        lyrPw: "工務局公共工程範圍 (115)",
+        lyrDist: "臺北市與 12 行政區界線",
+        secHydro: "臺北市水利處官方防汛圖資",
+        lyrSim: "強降雨積水模擬圖層",
         lyrHist: "歷史積水事件紀錄 (739)",
         lyrProne: "臺北市易積水地區 (9)",
         lyrPumps: "臺北市抽水站 (88)",
         lyrCatch: "雨水下水道主集水區 (80)",
-        btnFitAll: "重置臺北市視角",
-        btnZoomSite: "縮放至目前工地",
-        riskCrit: "極高漫淹風險",
-        riskHigh: "高積水風險",
-        riskWarn: "中度風險",
-        riskSafe: "可控範圍",
-        barrierHolds: "擋水設施有效 ✔",
-        overtopWarn: "超出擋水高",
-        sumpUsed: "集水坑使用率",
-        pitWaterDepth: "坑底積水深度",
-        pumpsOk: "抽水機足以應付 ✔",
-        afterStorm: "降雨停止後抽乾",
+        btnFitTaipei: "檢視全臺北市界", btnZoomSite: "縮放至選取工地",
         allDists: "全臺北市 12 區",
-        phaseOpts: { Planned: "待開挖／放樣階段", Excavating: "深開挖／基礎施工中", "Post-Excavation": "地上結構／地下室完成" },
-        choroOpts: {
-          flood130_pct: "130 mm/h 受淹水影響工地比例 (%)",
-          crit_risk: "極高風險施工工地數量",
-          excavating: "目前深開挖／基礎施工中數量",
-          deep_b3_plus: "地下 3 層以上深開挖數量",
-          total_sites: "施工中建築工地總數",
-          none: "僅顯示行政區界線"
+        modes: {
+          live: "模式：目前即時天氣（現況）",
+          forecast7d: "模式：未來 7 日最高風險",
+          storm78: "情境壓力測試：78.8 mm/h",
+          storm100: "情境壓力測試：100 mm/h",
+          storm130: "情境壓力測試：130 mm/h"
         },
-        srcItems: [
-          "<strong>臺北市都發局建管處（2026-12-07 更新）：</strong>全臺北市 <strong>1,163 處新建施工中工地</strong>，含 TWD97 座標、建照號碼、地址與最新施工勘驗進度（連續壁、觀測系統、開挖、地下室、放樣、屋頂板）。",
-          "<strong>臺北市 115 年及歷年建造執照摘要（2026-12-15 更新）：</strong>以 <code>建照號碼</code> 達成 <strong>100.0% 精準關聯（1,163/1,163）</strong>，取得官方地下層數（B1–B8）、地下室實際開挖面積與樓高推估開挖深度（最深 31.2 m）。",
-          "<strong>臺北市工務局工程範圍圖（2026-11-06 更新）：</strong><strong>115 處重大公共工程</strong>（橋梁、校舍、道路、市場），含經緯度、開工與預定完工日及預算。",
-          "<strong>臺北市工務局水利處（2026-09 更新）：</strong>官方 78.8 / 100 / 130 mm/h 降雨積水模擬圖、739 筆歷史積水紀錄、9 處易積水地區、80 處主集水區與 88 座抽水站。",
-          "<strong>內政部國土測繪中心（2025）：</strong>最新臺北市 12 行政區界線（<code>TOWN_MOI_1140318</code>，無 TWD67 偏移）。"
+        qgisConn: [
+          "<strong>1. 完全延續您的 QGIS 空間分析方法：</strong>您在 QGIS 親手執行的 <code>Fix geometries</code>、<code>EPSG:3826</code> 投影、空間連結集水區與淹水圖、最近抽水站分析與 <code>300m Buffer</code> 歷史積水統計，已完整擴大套用至<strong>全臺北市 1,163 處真實建築工地與 115 處公共工程</strong>。",
+          "<strong>2. 以官方建照套繪圖取代手繪示範框：</strong>結合臺北市建管處官方「建築執照套繪圖」（1,077 處真實基地多邊形）與建照地下室深度及面積，讓地圖上每個工地都呈現真實的基地面積範圍。",
+          "<strong>3. 疊加室外即時氣象與 7 日預報：</strong>QGIS 空間分析決定工地「有多容易淹水（臨界雨強與時間）」；即時 Open-Meteo 氣象與雷達則告訴我們「現在外面有沒有下雨」及「未來 7 天何時可能達淹水風險」！",
+          "<strong>4. 可直接於 QGIS 開啟出圖：</strong>全臺北市真實工地多邊形已存為 <code>QGIS Analysis/taipei_all_construction_sites.gpkg</code>，可直接拖進 QGIS 製作專題報告截圖。"
         ],
-        wfItems: [
-          "<strong>建照屬性精準連結：</strong>解析 9,184 筆官方建造執照 XML，與 1,163 處施工工地 100% 匹配，取得真實地下室開挖規模。",
-          "<strong>施工進度自動化分類：</strong>將 228 種官方勘驗進度歸類為 <code>開挖基礎中</code>（255 處）、<code>待開挖放樣</code>（423 處）與 <code>地上結構</code>（485 處）。",
-          "<strong>QGIS GDAL 空間套疊（EPSG:3826）：</strong>對全數 1,278 處工地計算 78.8/100/130 mm/h 淹水深度、300 公尺歷史積水次數與深度、所屬集水區及最近抽水站距離。",
-          "<strong>QGIS 與 Web 雙軌成果：</strong>輸出 <code>taipei_all_construction_sites.gpkg</code> 供 QGIS 專題出圖，並輸出輕量 WGS84 GeoJSON 與離線包供 GitHub Pages 流暢瀏覽。"
+        srcItems: [
+          "<strong>Open-Meteo 即時氣象與 7 日預報 API：</strong>即時臺北市氣溫、降雨強度 (mm/h)、濕度，及各工地座標未來 168 小時逐時降雨機率與雨量。",
+          "<strong>RainViewer 即時降雨雷達：</strong>即時臺灣與臺北上空降雨回波圖磚。",
+          "<strong>臺北市都發局建管處（2026-12-07）：</strong>1,163 處施工中建築工地、100% 關聯建造執照地下層數（B1–B8，最深 31.2m）與建築執照套繪多邊形圖資。",
+          "<strong>臺北市工務局與水利處（2026）：</strong>115 處公共工程、78.8 / 100 / 130 mm/h 積水模擬圖、739 筆歷史積水、80 集水區與 88 座抽水站。",
+          "<strong>內政部國土測繪中心（2025）：</strong>最新臺北市 12 行政區界線（<code>TOWN_MOI_1140318</code>）。"
         ]
       }
     };
 
     // =========================================================================
-    // 2. STATE & HELPERS
+    // 2. APPLICATION STATE & LIVE WEATHER CACHE
     // =========================================================================
     const state = {
       lang: "en",
-      rainMmH: 130,
-      durationHr: 3,
-      phaseFilter: "all",     // all | excavating | deep | crit | pw
-      districtFilter: "ALL",  // ALL | 中山區 | ...
-      choroMode: "flood130_pct",
-      customMode: false,
+      mode: "live",         // DEFAULT: live (real weather outside right now!)
+      phaseFilter: "all",
+      districtFilter: "ALL",
       activeSite: null,
-      overrides: null,
+      equipOverride: null,  // { curb_cm, pump_m3h, sump_m3 }
+      cityWeather: { temp: null, rain: 0, todayMm: 0, rh: null, wmo: 3, time: "", peak7dRain: 0, peak7dProb: 0, hourly: null, daily: null },
+      siteWxCache: new Map(),
+      activeSiteWx: null,
       data: {},
-      charts: {},
-      hotspots: []
+      charts: {}
     };
 
     const t = (k) => I18N[state.lang][k] || k;
 
-    const DEG2RAD = Math.PI / 180;
-    function haversineM(a1, o1, a2, o2) {
-      const R = 6371000, dA = (a2-a1)*DEG2RAD, dO = (o2-o1)*DEG2RAD;
-      const x = Math.sin(dA/2)**2 + Math.cos(a1*DEG2RAD)*Math.cos(a2*DEG2RAD)*Math.sin(dO/2)**2;
-      return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1-x));
-    }
-    function ptInRing(lon, lat, ring) {
-      let inside = false;
-      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
-        if (((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi)) inside = !inside;
-      }
-      return inside;
-    }
-    function ptInGeom(lon, lat, geom) {
-      if (!geom) return false;
-      if (geom.type === "Polygon") {
-        if (!ptInRing(lon, lat, geom.coordinates[0])) return false;
-        for (let h = 1; h < geom.coordinates.length; h++) if (ptInRing(lon, lat, geom.coordinates[h])) return false;
-        return true;
-      }
-      if (geom.type === "MultiPolygon") {
-        for (const p of geom.coordinates) {
-          if (ptInRing(lon, lat, p[0])) {
-            let hole = false;
-            for (let h = 1; h < p.length; h++) if (ptInRing(lon, lat, p[h])) { hole = true; break; }
-            if (!hole) return true;
-          }
-        }
-      }
-      return false;
+    // =========================================================================
+    // 3. LIVE WEATHER & 7-DAY FORECAST API (Open-Meteo + RainViewer)
+    // =========================================================================
+    async function fetchOpenMeteo(lat, lon) {
+      const key = `${lat.toFixed(2)},${lon.toFixed(2)}`;
+      if (state.siteWxCache.has(key)) return state.siteWxCache.get(key);
+      const url =
+        `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}` +
+        `&timezone=Asia%2FTaipei&forecast_days=7` +
+        `&current=temperature_2m,relative_humidity_2m,rain,precipitation,weather_code,wind_speed_10m` +
+        `&hourly=precipitation_probability,precipitation,rain` +
+        `&daily=weather_code,precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min`;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error("Weather API HTTP " + r.status);
+      const j = await r.json();
+      state.siteWxCache.set(key, j);
+      return j;
     }
 
+    async function loadCityLiveWeather() {
+      try {
+        const j = await fetchOpenMeteo(25.0569, 121.5508);
+        const cur = j.current || {};
+        const hourly = j.hourly || {};
+        const daily = j.daily || {};
+        const rainNow = Math.max(cur.rain || 0, cur.precipitation || 0);
+        const todayMm = (daily.precipitation_sum && daily.precipitation_sum[0]) || 0;
+        const peak7dRain = hourly.precipitation ? Math.max(...hourly.precipitation.map((v) => v || 0)) : 0;
+        const peak7dProb = daily.precipitation_probability_max ? Math.max(...daily.precipitation_probability_max.map((v) => v || 0)) : 0;
+
+        state.cityWeather = {
+          temp: cur.temperature_2m, rain: rainNow, todayMm, rh: cur.relative_humidity_2m,
+          wmo: cur.weather_code ?? 3, wind: cur.wind_speed_10m, time: cur.time || "",
+          peak7dRain, peak7dProb, hourly, daily
+        };
+        updateLiveHeaderWeather();
+      } catch (e) {
+        console.warn("Open-Meteo live fetch failed:", e);
+        document.getElementById("wxCond").textContent = "Offline";
+      }
+    }
+
+    function updateLiveHeaderWeather() {
+      const w = state.cityWeather;
+      if (w.temp === null) return;
+      document.getElementById("wxCond").textContent = wmoLabel(w.wmo);
+      document.getElementById("wxTemp").textContent = `${w.temp.toFixed(1)}°C`;
+      const rainEl = document.getElementById("wxRain");
+      rainEl.textContent = `${w.rain.toFixed(1)} mm/h`;
+      rainEl.style.color = w.rain >= 15 ? "#ef4444" : (w.rain >= 2 ? "#f59e0b" : (w.rain > 0 ? "#38bdf8" : "#10b981"));
+      document.getElementById("wxTodayMm").textContent = `${w.todayMm.toFixed(1)} mm`;
+      document.getElementById("wxHum").textContent = `${w.rh}%`;
+      document.getElementById("liveDot").style.background = w.rain >= 10 ? "#ef4444" : (w.rain > 0 ? "#38bdf8" : "#10b981");
+    }
+
+    // =========================================================================
+    // 4. ENGINEERING THRESHOLD & 7-DAY FLOOD POSSIBILITY CALCULATOR
+    // =========================================================================
     function getStreetFloodCm(p, rain) {
       const d78 = p.f78 || 0, d100 = p.f100 || 0, d130 = p.f130 || 0;
       if (rain < 60) return 0;
@@ -986,145 +908,148 @@
       return Math.round(d130 * (1 + (rain - 130) / 80));
     }
 
-    function computePitSim(site, params) {
-      const area = Math.max(80, params.area_m2);
-      const depth = Math.max(1.5, params.depth_m);
-      const curbCm = Math.max(0, params.curb_cm);
-      const pumpM3h = Math.max(10, params.pump_m3h);
-      const sumpM3 = Math.max(20, params.sump_m3);
-      const rain = params.rainMmH;
-      const dur = params.durationHr;
-      const phase = params.phase;
+    function calcSiteThresholds(site, equip) {
+      const area = Math.max(80, site.area_m2 || 600);
+      const curb = Math.max(0, equip ? equip.curb_cm : site.curb_cm);
+      const pump = Math.max(10, equip ? equip.pump_m3h : site.pump_m3h);
+      const sump = Math.max(20, equip ? equip.sump_m3 : site.sump_m3);
+      const phase = site.kind === "public_work" ? "Excavating" : site.phase;
+      const pf = phase === "Excavating" ? 1.0 : (phase === "Planned" ? 0.75 : 0.30);
+      const effArea = Math.max(100, area * pf);
 
-      const phaseFactor = phase === "Excavating" ? 1.00 : (phase === "Planned" ? 0.75 : 0.30);
-      const directRainM3 = area * (rain / 1000) * dur * phaseFactor;
-      const streetCm = getStreetFloodCm(site, rain);
-      const overtopCm = Math.max(0, streetCm - curbCm);
-      const hOverM = overtopCm / 100;
-      const overtopM3 = overtopCm > 0 ? (1.55 * 6.0 * Math.pow(hOverM, 1.5) * 3600 * 0.45) * dur : 0;
+      const tPump = (pump / effArea) * 1000;                  // mm/h where accumulation starts
+      const tSump1h = ((pump + sump) / effArea) * 1000;       // mm/h to fill sump in 1 hr
 
-      const netStoredM3 = Math.max(0, directRainM3 + overtopM3 - pumpM3h * dur);
-      const pitWaterDepthM = Math.min(depth, netStoredM3 / area);
-      const sumpPct = Math.round((netStoredM3 / sumpM3) * 100);
-      const drainHrs = netStoredM3 / pumpM3h;
+      // Street overtopping intensity (mm/h) from official 78.8 / 100 / 130 simulations
+      let tStreet = null;
+      const pts = [[60, 0], [78.8, site.f78 || 0], [100, site.f100 || 0], [130, site.f130 || 0]];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [r1, d1] = pts[i], [r2, d2] = pts[i + 1];
+        if (d2 >= curb && d2 > d1) {
+          tStreet = d1 >= curb ? r1 : r1 + ((curb - d1) / (d2 - d1)) * (r2 - r1);
+          break;
+        }
+      }
+      const tCrit1h = tStreet !== null ? Math.min(tSump1h, tStreet) : tSump1h;
 
-      const recCurbCm = Math.max(30, Math.ceil((streetCm + 30) / 5) * 5);
-      const targetPumpFor4h = Math.ceil(directRainM3 / (dur + 4) / 20) * 20;
-      const extraPumpM3h = Math.max(0, targetPumpFor4h - pumpM3h);
-      const extra6InchPumps = Math.ceil(extraPumpM3h / 100);
-
-      let risk = "safe";
-      if (overtopCm > 0 || site.prone || (phase === "Excavating" && streetCm >= 30)) risk = "crit";
-      else if (streetCm > 0 || pitWaterDepthM >= 0.35 || drainHrs >= 12) risk = "high";
-      else if (netStoredM3 > sumpM3 || drainHrs >= 4 || (site.h_cnt || 0) >= 3) risk = "warn";
-
-      return {
-        area, depth, curbCm, pumpM3h, sumpM3, rain, dur, phase,
-        streetCm, overtopCm, directRainM3, overtopM3, netStoredM3,
-        pitWaterDepthM, sumpPct, drainHrs, recCurbCm, targetPumpFor4h,
-        extraPumpM3h, extra6InchPumps, risk
-      };
-    }
-
-    const riskCol = (r) => ({ crit: "#ef4444", high: "#f97316", warn: "#f59e0b", safe: "#10b981" }[r] || "#38bdf8");
-    function riskBadge(r) {
-      const m = { crit: ["b-crit", t("riskCrit")], high: ["b-high", t("riskHigh")], warn: ["b-warn", t("riskWarn")], safe: ["b-safe", t("riskSafe")] }[r];
-      return `<span class="badge ${m[0]}">${m[1]}</span>`;
-    }
-
-    // =========================================================================
-    // 3. LIVE PIT CROSS-SECTION SVG
-    // =========================================================================
-    function renderPitSvg(sim) {
-      const isZh = state.lang === "zh";
-      const svg = document.getElementById("pitSvg");
-      const W = 400, H = 172, groundY = 54, pitLeft = 92, pitRight = 308, pitW = pitRight - pitLeft;
-      const pitDepthPx = Math.min(92, Math.max(46, 36 + sim.depth * 2.1));
-      const pitBottom = groundY + pitDepthPx;
-
-      const waterFrac = Math.min(1, sim.pitWaterDepthM / Math.max(1.5, Math.min(sim.depth, 3.0)));
-      const waterH = sim.netStoredM3 > 0 ? Math.max(8, waterFrac * (pitDepthPx - 10)) : 0;
-      const waterY = pitBottom - waterH;
-
-      const curbH = Math.min(34, Math.max(3, sim.curbCm * 0.23));
-      const streetH = Math.min(38, sim.streetCm * 0.23);
-      const overtop = sim.overtopCm > 0;
-
-      const dropCount = Math.min(22, Math.max(6, Math.round(sim.rain / 7)));
-      let drops = "";
-      for (let i = 0; i < dropCount; i++) {
-        const x = 18 + (i * (W - 36)) / (dropCount - 1), y = 8 + ((i * 19) % 24);
-        drops += `<line x1="${x.toFixed(1)}" y1="${y}" x2="${(x-3).toFixed(1)}" y2="${y+11}" stroke="#38bdf8" stroke-width="1.3" stroke-opacity="0.7" stroke-linecap="round"/>`;
+      // Time to overflow sump (hours) at a given rainfall intensity (mm/h)
+      function hoursToFillSump(rainMmH) {
+        const netInM3h = effArea * (rainMmH / 1000) - pump;
+        if (netInM3h <= 0.1) return null; // Pumps handle indefinitely
+        return sump / netInM3h;
       }
 
-      let struts = "";
-      if (sim.phase === "Excavating") {
-        const lvls = sim.depth >= 15 ? [0.25, 0.50, 0.75] : (sim.depth >= 9 ? [0.32, 0.64] : [0.45]);
-        lvls.forEach((lv) => {
-          const sy = groundY + lv * pitDepthPx;
-          struts += `<line x1="${pitLeft+5}" y1="${sy.toFixed(1)}" x2="${pitRight-5}" y2="${sy.toFixed(1)}" stroke="#64748b" stroke-width="2.3" stroke-dasharray="6 4"/>`;
-        });
-      } else if (sim.phase === "Post-Excavation") {
-        // Show enclosed basement floor slabs + ramp entrance on left
-        [0.33, 0.66].forEach((lv) => {
-          const sy = groundY + lv * pitDepthPx;
-          struts += `<line x1="${pitLeft+2}" y1="${sy.toFixed(1)}" x2="${pitRight-2}" y2="${sy.toFixed(1)}" stroke="#94a3b8" stroke-width="2"/>`;
-        });
+      return { effArea, curb, pump, sump, tPump, tSump1h, tStreet, tCrit1h, hoursToFillSump };
+    }
+
+    function evaluateLiveAnd7DayPossibility(site, wx, th) {
+      const nowRain = wx && wx.current ? Math.max(wx.current.rain || 0, wx.current.precipitation || 0) : state.cityWeather.rain;
+      const hourly = (wx && wx.hourly) || state.cityWeather.hourly;
+      const daily = (wx && wx.daily) || state.cityWeather.daily;
+
+      let peakHrRain = nowRain, peakHrProb = 0, peakHrTime = "";
+      let firstRiskTime = null, peakRiskTime = null, riskHoursCount = 0;
+      let max24hAccum = 0;
+
+      if (hourly && hourly.time && hourly.precipitation) {
+        const times = hourly.time;
+        const precs = hourly.precipitation;
+        const probs = hourly.precipitation_probability || [];
+        for (let i = 0; i < times.length; i++) {
+          const r = precs[i] || 0;
+          const pr = probs[i] || 0;
+          if (r > peakHrRain || (r === peakHrRain && pr > peakHrProb)) {
+            peakHrRain = r; peakHrProb = pr; peakHrTime = times[i];
+          }
+          // Check if hourly rain exceeds sustained pump limit or 60% of 1h critical threshold
+          if (r >= Math.min(th.tPump, th.tCrit1h * 0.65) && r >= 5.0) {
+            riskHoursCount++;
+            if (!firstRiskTime) firstRiskTime = times[i];
+            peakRiskTime = times[i];
+          }
+          // Rolling 24h accumulation
+          if (i >= 23) {
+            let sum24 = 0;
+            for (let k = i - 23; k <= i; k++) sum24 += (precs[k] || 0);
+            if (sum24 > max24hAccum) max24hAccum = sum24;
+          }
+        }
       }
 
-      const sumpW = 36, sumpH = 12;
-      const sumpCol = sim.sumpPct > 100 ? "#ef4444" : (sim.sumpPct > 70 ? "#f59e0b" : "#10b981");
-      const spillSvg = overtop ? `
-        <path d="M ${pitLeft-4} ${groundY-streetH+2} Q ${pitLeft+6} ${groundY-curbH-8} ${pitLeft+14} ${groundY+12} L ${pitLeft+14} ${waterY}"
-              fill="none" stroke="#ef4444" stroke-width="3.2" stroke-dasharray="5 3"/>
-        <text x="${pitLeft-84}" y="${groundY-streetH-5}" fill="#fca5a5" font-size="9.5" font-weight="700" font-family="Inter,Noto Sans TC,sans-serif">
-          ${isZh ? `漫淹 +${sim.overtopCm}cm!` : `OVERTOP +${sim.overtopCm}cm!`}
-        </text>` : "";
+      const maxDailyProb = daily && daily.precipitation_probability_max ? Math.max(...daily.precipitation_probability_max.map((v) => v || 0)) : 0;
 
-      svg.innerHTML = `
-        <defs>
-          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0b1528"/><stop offset="100%" stop-color="#13233d"/></linearGradient>
-          <linearGradient id="pitW" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${overtop ? "#ef4444" : "#38bdf8"}" stop-opacity="0.72"/>
-            <stop offset="100%" stop-color="${overtop ? "#991b1b" : "#1d4ed8"}" stop-opacity="0.92"/>
-          </linearGradient>
-        </defs>
-        <rect x="0" y="0" width="${W}" height="${groundY}" fill="url(#skyG)"/>
-        ${drops}
-        <rect x="0" y="${groundY}" width="${W}" height="${H-groundY}" fill="#27211c"/>
-        <rect x="0" y="${groundY}" width="${pitLeft}" height="5" fill="#475569"/>
-        <rect x="${pitRight}" y="${groundY}" width="${W-pitRight}" height="5" fill="#475569"/>
-        ${streetH > 0 ? `<rect x="0" y="${groundY-streetH}" width="${pitLeft-3}" height="${streetH}" fill="#0ea5e9" fill-opacity="0.58"/>` : ""}
-        <rect x="${pitLeft-6}" y="${groundY-curbH}" width="7" height="${curbH}" rx="1.5" fill="${overtop ? "#ef4444" : "#facc15"}" stroke="#0f172a" stroke-width="0.8"/>
-        <rect x="${pitRight-1}" y="${groundY-curbH}" width="7" height="${curbH}" rx="1.5" fill="${overtop ? "#ef4444" : "#facc15"}" stroke="#0f172a" stroke-width="0.8"/>
-        <rect x="${pitLeft}" y="${groundY}" width="${pitW}" height="${pitDepthPx}" fill="${sim.phase === "Planned" ? "#1e293b" : "#0e1726"}" ${sim.phase === "Planned" ? 'stroke="#38bdf8" stroke-dasharray="5 4" stroke-width="1.5"' : ""}/>
-        ${sim.phase !== "Planned" ? `<rect x="${pitLeft-4}" y="${groundY}" width="5" height="${pitDepthPx+14}" fill="#94a3b8"/><rect x="${pitRight-1}" y="${groundY}" width="5" height="${pitDepthPx+14}" fill="#94a3b8"/>` : ""}
-        ${struts}
-        ${waterH > 0 ? `<rect x="${pitLeft+1}" y="${waterY}" width="${pitW-2}" height="${waterH}" fill="url(#pitW)"/><line x1="${pitLeft+1}" y1="${waterY}" x2="${pitRight-1}" y2="${waterY}" stroke="#bae6fd" stroke-width="1.6"/>` : ""}
-        <rect x="${pitRight-sumpW-6}" y="${pitBottom-2}" width="${sumpW}" height="${sumpH}" rx="2" fill="#0f172a" stroke="${sumpCol}" stroke-width="1.5"/>
-        <rect x="${pitRight-sumpW-4}" y="${pitBottom}" width="${sumpW-4}" height="${sumpH-4}" fill="${sumpCol}" fill-opacity="0.75"/>
-        <polyline points="${pitRight-22},${pitBottom+3} ${pitRight-12},${pitBottom+3} ${pitRight-12},${groundY-12} ${pitRight+46},${groundY-12}" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linejoin="round"/>
-        <polygon points="${pitRight+46},${groundY-16} ${pitRight+54},${groundY-12} ${pitRight+46},${groundY-8}" fill="#10b981"/>
-        ${spillSvg}
-        <text x="8" y="${groundY+17}" fill="#94a3b8" font-size="9.5" font-weight="600">${isZh ? "街道淹水" : "Street"}: ${sim.streetCm} cm</text>
-        <text x="8" y="${groundY+30}" fill="${overtop ? "#fca5a5" : "#fde047"}" font-size="9.5" font-weight="700">${isZh ? "擋水高" : "Barrier"}: ${sim.curbCm} cm</text>
-        <text x="${pitRight+10}" y="${groundY-19}" fill="#6ee7b7" font-size="9.5" font-weight="700">${sim.pumpM3h} m³/h</text>
-        <text x="${pitRight+10}" y="${groundY+17}" fill="#94a3b8" font-size="9.5">${isZh ? "開挖深度" : "Depth"}: -${sim.depth.toFixed(1)} m</text>
-        <text x="${pitRight+10}" y="${groundY+30}" fill="${sumpCol}" font-size="9.5" font-weight="700">${isZh ? "集水坑" : "Sump"}: ${sim.sumpPct}%</text>
-        <text x="${W/2}" y="${Math.max(groundY+20, waterY-6)}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700" font-family="JetBrains Mono,monospace">
-          ${sim.netStoredM3 > 0 ? `${Math.round(sim.netStoredM3).toLocaleString()} m³ (${sim.pitWaterDepthM.toFixed(2)} m)` : (isZh ? "坑內無積水 (0 m³)" : "DRY PIT (0 m³)")}
-        </text>
-        <text x="${W/2}" y="${H-5}" text-anchor="middle" fill="#64748b" font-size="9.5">
-          ${isZh ? `降雨 ${sim.rain} mm/h × ${sim.dur} 小時 • 開挖面積 ${Math.round(sim.area).toLocaleString()} m²` : `Storm ${sim.rain} mm/h × ${sim.dur} hr • Pit Area ${Math.round(sim.area).toLocaleString()} m²`}
-        </text>
-      `;
+      // Physically meaningful 7-day site flood possibility (0-95%):
+      // Scales rain probability by how close forecast peak intensity is to the site's actual flood threshold!
+      const intensityRatio = peakHrRain / Math.max(8, th.tCrit1h);
+      const accumRatio = max24hAccum / Math.max(25, th.tCrit1h * 2.5);
+      const hazardFactor = Math.min(1.0, Math.max(intensityRatio, accumRatio * 0.8));
+      const siteVulnBonus = (site.prone ? 12 : 0) + (site.f78 > 0 ? 10 : (site.f130 > 0 ? 5 : 0)) + (site.h_cnt >= 5 ? 6 : 0);
+
+      let floodPossPct = Math.round(Math.min(95, (maxDailyProb * hazardFactor * 0.85) + (peakHrRain >= 1.0 ? siteVulnBonus * Math.min(1, peakHrRain / 15) : 0)));
+      if (peakHrRain < 0.5 && max24hAccum < 5) floodPossPct = Math.min(floodPossPct, 3);
+
+      // Evaluate current status RIGHT NOW vs Mode
+      let statusTier = "safe";
+      if (state.mode === "live") {
+        if (nowRain >= th.tCrit1h) statusTier = "crit";
+        else if (nowRain >= th.tPump && nowRain >= 5) statusTier = "high";
+        else if (nowRain >= 2 || floodPossPct >= 30) statusTier = "warn";
+        else statusTier = "safe";
+      } else if (state.mode === "forecast7d") {
+        if (floodPossPct >= 60 || riskHoursCount >= 2) statusTier = "crit";
+        else if (floodPossPct >= 35 || riskHoursCount >= 1) statusTier = "high";
+        else if (floodPossPct >= 15) statusTier = "warn";
+        else statusTier = "safe";
+      } else {
+        const testRain = state.mode === "storm78" ? 78.8 : (state.mode === "storm100" ? 100 : 130);
+        const stCm = getStreetFloodCm(site, testRain);
+        if (stCm > th.curb || (site.prone && testRain >= 78.8)) statusTier = "crit";
+        else if (testRain >= th.tCrit1h || stCm > 0) statusTier = "high";
+        else if (testRain >= th.tPump) statusTier = "warn";
+        else statusTier = "safe";
+      }
+
+      return { nowRain, peakHrRain, peakHrProb, peakHrTime, firstRiskTime, peakRiskTime, riskHoursCount, max24hAccum, maxDailyProb, floodPossPct, statusTier };
+    }
+
+    function siteMapColor(p) {
+      if (state.mode === "live") {
+        const r = state.cityWeather.rain || 0;
+        if (r >= p.t_flood) return "#ef4444";
+        if (r >= p.t_cont && r >= 5) return "#f97316";
+        if (r >= 2 && (p.f130 > 0 || p.prone)) return "#f59e0b";
+        // Calm live reality colors: distinguish active excavation vs planned/superstructure cleanly!
+        if (p.kind === "public_work") return "#a78bfa";
+        return p.phase === "Excavating" ? "#0ea5e9" : (p.phase === "Planned" ? "#14b8a6" : "#10b981");
+      }
+      if (state.mode === "forecast7d") {
+        const pk = state.cityWeather.peak7dRain || 0;
+        if (pk >= p.t_flood) return "#ef4444";
+        if (pk >= p.t_cont && pk >= 5) return "#f97316";
+        if (pk >= 2 && (p.f130 > 0 || p.prone)) return "#f59e0b";
+        return "#10b981";
+      }
+      const testR = state.mode === "storm78" ? 78.8 : (state.mode === "storm100" ? 100 : 130);
+      const stCm = getStreetFloodCm(p, testR);
+      if (stCm > p.curb_cm || (p.prone && testR >= 78.8)) return "#ef4444";
+      if (testR >= p.t_flood || stCm > 0) return "#f97316";
+      if (testR >= p.t_cont) return "#f59e0b";
+      return "#10b981";
     }
 
     // =========================================================================
-    // 4. LEAFLET MAP (HIGH-SPEED CANVAS RENDERER FOR 1,278 REAL SITES!)
+    // 5. LEAFLET MAP — STRICTLY FOCUSED ON TAIPEI CITY + POLYGON FOOTPRINTS!
     // =========================================================================
-    const map = L.map("map", { center: [25.060, 121.555], zoom: 12, minZoom: 11, maxZoom: 18, preferCanvas: true });
-    const canvasRenderer = L.canvas({ padding: 0.5 });
+    const TAIPEI_BOUNDS = L.latLngBounds([24.94, 121.42], [25.23, 121.69]);
+    const map = L.map("map", {
+      center: [25.068, 121.555],
+      zoom: 12,
+      minZoom: 11,
+      maxZoom: 18,
+      maxBounds: TAIPEI_BOUNDS,
+      maxBoundsViscosity: 0.88,
+      preferCanvas: false
+    });
 
     const BASEMAPS = {
       nlsc_emap: L.tileLayer("https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}", { attribution: "&copy; 國土測繪中心 NLSC Taiwan", maxZoom: 18 }),
@@ -1138,91 +1063,119 @@
     let currentBm = BASEMAPS.nlsc_emap.addTo(map);
     L.control.scale({ metric: true, imperial: false, position: "bottomright" }).addTo(map);
 
-    map.createPane("distPane").style.zIndex = 310;
-    map.createPane("catchPane").style.zIndex = 320;
-    map.createPane("histPane").style.zIndex = 335;
-    map.createPane("floodPane").style.zIndex = 350;
-    map.createPane("pronePane").style.zIndex = 365;
-    map.createPane("activePane").style.zIndex = 460;
+    const radarPane = map.createPane("radarPane"); radarPane.style.zIndex = 260; radarPane.style.pointerEvents = "none";
+    const maskPane = map.createPane("maskPane"); maskPane.style.zIndex = 290; maskPane.style.pointerEvents = "none";
+    const distPane = map.createPane("distPane"); distPane.style.zIndex = 310; distPane.style.pointerEvents = "none";
+    const catchPane = map.createPane("catchPane"); catchPane.style.zIndex = 320;
+    const histPane = map.createPane("histPane"); histPane.style.zIndex = 335;
+    const floodPane = map.createPane("floodPane"); floodPane.style.zIndex = 350; floodPane.style.pointerEvents = "none";
+    const pronePane = map.createPane("pronePane"); pronePane.style.zIndex = 365;
+    const sitePolyPane = map.createPane("sitePolyPane"); sitePolyPane.style.zIndex = 430;
+    const activePane = map.createPane("activePane"); activePane.style.zIndex = 470; activePane.style.pointerEvents = "none";
+    const pumpMarkerPane = map.createPane("pumpMarkerPane"); pumpMarkerPane.style.zIndex = 490;
+
+    // Dedicated per-pane Canvas renderers so higher non-interactive panes NEVER swallow clicks!
+    const catchCanvas = L.canvas({ pane: "catchPane", padding: 0.5 });
+    const histCanvas = L.canvas({ pane: "histPane", padding: 0.5 });
+    const floodCanvas = L.canvas({ pane: "floodPane", padding: 0.5 });
+    const proneCanvas = L.canvas({ pane: "pronePane", padding: 0.5 });
+    const siteCanvas = L.canvas({ pane: "sitePolyPane", padding: 0.5, tolerance: 10 });
 
     const layers = {
+      radar: L.layerGroup().addTo(map),
+      mask: L.layerGroup().addTo(map),
       districts: L.layerGroup().addTo(map),
       distLabels: L.layerGroup().addTo(map),
       catchments: L.layerGroup(),
       historical: L.layerGroup(),
-      floodSim: L.layerGroup().addTo(map),
-      floodProne: L.layerGroup().addTo(map),
+      floodSim: L.layerGroup(),
+      floodProne: L.layerGroup(),
       pumps: L.layerGroup(),
       buildings: L.layerGroup().addTo(map),
       publicWorks: L.layerGroup().addTo(map),
       activeOverlay: L.layerGroup().addTo(map)
     };
 
-    // =========================================================================
-    // 5. LAYER RENDERERS
-    // =========================================================================
-    function choroColor(mode, val) {
-      if (mode === "none") return "transparent";
-      if (mode === "flood130_pct") return val >= 40 ? "#dc2626" : (val >= 28 ? "#f97316" : (val >= 18 ? "#f59e0b" : (val >= 10 ? "#38bdf8" : "#10b981")));
-      if (mode === "crit_risk") return val >= 28 ? "#dc2626" : (val >= 18 ? "#f97316" : (val >= 10 ? "#f59e0b" : "#10b981"));
-      if (mode === "excavating") return val >= 35 ? "#ef4444" : (val >= 22 ? "#f97316" : (val >= 15 ? "#f59e0b" : "#38bdf8"));
-      if (mode === "deep_b3_plus") return val >= 70 ? "#7c3aed" : (val >= 50 ? "#6366f1" : (val >= 35 ? "#38bdf8" : "#10b981"));
-      return val >= 140 ? "#ef4444" : (val >= 100 ? "#f59e0b" : (val >= 65 ? "#38bdf8" : "#10b981"));
+    async function loadLiveRainRadar() {
+      try {
+        const r = await fetch("https://api.rainviewer.com/public/weather-maps.json");
+        if (!r.ok) return;
+        const j = await r.json();
+        const past = j.radar && j.radar.past;
+        if (!past || !past.length) return;
+        const latest = past[past.length - 1];
+        const tileUrl = `${j.host}${latest.path}/256/{z}/{x}/{y}/2/1_1.png`;
+        layers.radar.clearLayers();
+        L.tileLayer(tileUrl, { pane: "radarPane", opacity: 0.48, maxNativeZoom: 7, maxZoom: 18, attribution: "&copy; RainViewer Live Radar" }).addTo(layers.radar);
+      } catch (e) { console.warn("RainViewer unavailable:", e); }
     }
 
-    function renderDistricts() {
+    // =========================================================================
+    // 6. MAP LAYER RENDERERS (TRUE POLYGON AREAS + TAIPEI FOCUS MASK!)
+    // =========================================================================
+    function renderTaipeiMaskAndBoundaries() {
+      layers.mask.clearLayers();
       layers.districts.clearLayers();
       layers.distLabels.clearLayers();
-      const mode = state.choroMode;
-      const isZh = state.lang === "zh";
 
+      // Subtle dim mask strictly outside Taipei City so only Taipei is in focus!
+      if (state.data.mask) {
+        L.geoJSON(state.data.mask, {
+          pane: "maskPane", interactive: false,
+          style: { color: "transparent", weight: 0, fillColor: "#090f1a", fillOpacity: 0.62 }
+        }).addTo(layers.mask);
+      }
+
+      // Crisp Taipei outer boundary (clearly visible when zoomed out!)
+      L.geoJSON(state.data.boundary, {
+        pane: "distPane", interactive: false,
+        style: { color: "#38bdf8", weight: 2.6, opacity: 0.9, fillOpacity: 0 }
+      }).addTo(layers.districts);
+
+      // 12 Official 2025 Taipei Districts
+      const isZh = state.lang === "zh";
       L.geoJSON(state.data.districts, {
-        pane: "distPane",
+        pane: "distPane", interactive: false,
         style: (f) => {
           const isSel = state.districtFilter === f.properties.name_zh;
           return {
-            color: isSel ? "#facc15" : "#475569",
-            weight: isSel ? 3.0 : 1.5,
-            dashArray: mode === "none" && !isSel ? "5 4" : null,
-            fillColor: choroColor(mode, f.properties[mode]),
-            fillOpacity: mode === "none" ? 0.02 : 0.16
+            color: isSel ? "#facc15" : "#64748b",
+            weight: isSel ? 2.8 : 1.3,
+            dashArray: isSel ? null : "4 3",
+            fillColor: isSel ? "#facc15" : "transparent",
+            fillOpacity: isSel ? 0.06 : 0
           };
-        },
-        onEachFeature: (f, l) => {
-          const p = f.properties;
-          l.on("click", (e) => {
-            if (state.customMode) analyzeCustomSiteAt(e.latlng.lat, e.latlng.lng);
-          });
-          L.marker(p.centroid, {
-            interactive: false,
-            icon: L.divIcon({
-              className: "dist-lbl",
-              html: isZh ? p.name_zh : p.name_en,
-              iconSize: [70, 16], iconAnchor: [35, 8]
-            })
-          }).addTo(layers.distLabels);
         }
       }).addTo(layers.districts);
+
+      for (const f of state.data.districts.features) {
+        const p = f.properties;
+        L.marker(p.centroid, {
+          interactive: false,
+          icon: L.divIcon({
+            className: "dist-lbl",
+            html: isZh ? p.name_zh : p.name_en,
+            iconSize: [70, 16], iconAnchor: [35, 8]
+          })
+        }).addTo(layers.distLabels);
+      }
     }
 
-    function renderStaticHazards() {
+    function renderReferenceHazards() {
       L.geoJSON(state.data.catchments, {
-        pane: "catchPane", renderer: canvasRenderer,
+        pane: "catchPane", renderer: catchCanvas,
         style: { color: "#e11d48", weight: 1.1, fillColor: "#f43f5e", fillOpacity: 0.04 },
         onEachFeature: (f, l) => l.bindPopup(`<strong>${f.properties.region || f.properties.name}</strong><br/>Area: ${f.properties.area_km2} km²`)
       }).addTo(layers.catchments);
 
       L.geoJSON(state.data.historical, {
-        pane: "histPane", renderer: canvasRenderer,
+        pane: "histPane", renderer: histCanvas,
         style: (f) => ({ color: "#4f46e5", weight: 0.8, fillColor: (f.properties.depth_cm >= 100 ? "#4338ca" : "#818cf8"), fillOpacity: 0.35 }),
-        onEachFeature: (f, l) => {
-          const p = f.properties;
-          l.bindPopup(`<strong style="color:#a5b4fc;">Historical Flood (${p.date})</strong><br/>${p.district} • Depth: <strong>${p.depth_cm} cm</strong><br/>${p.address || ""}`);
-        }
+        onEachFeature: (f, l) => l.bindPopup(`<strong style="color:#a5b4fc;">Historical Flood (${f.properties.date})</strong><br/>${f.properties.district} • Depth: <strong>${f.properties.depth_cm} cm</strong><br/>${f.properties.address || ""}`)
       }).addTo(layers.historical);
 
       L.geoJSON(state.data.floodProne, {
-        pane: "pronePane", renderer: canvasRenderer,
+        pane: "pronePane", renderer: proneCanvas,
         style: { color: "#db2777", weight: 1.8, fillColor: "#ec4899", fillOpacity: 0.35 },
         onEachFeature: (f, l) => l.bindPopup(`<strong style="color:#f472b6;">Flood-Prone Zone (易積水)</strong><br/>${f.properties.district} — ${f.properties.scope}<br/>${f.properties.location}`)
       }).addTo(layers.floodProne);
@@ -1230,18 +1183,18 @@
       for (const f of state.data.pumps.features) {
         const p = f.properties, [lon, lat] = f.geometry.coordinates;
         L.circleMarker([lat, lon], {
-          renderer: canvasRenderer, radius: 4.5, color: "#fff", weight: 1.1, fillColor: "#f97316", fillOpacity: 0.92
+          pane: "pumpMarkerPane", radius: 4.5, color: "#fff", weight: 1.1, fillColor: "#f97316", fillOpacity: 0.92
         }).bindPopup(`<strong style="color:#fdba74;">${p.name} 抽水站</strong><br/>${p.river} • ${p.district}`).addTo(layers.pumps);
       }
     }
 
-    function renderActiveFloodSim() {
+    function renderFloodSimOverlay() {
       layers.floodSim.clearLayers();
-      const fc = state.rainMmH >= 115 ? state.data.flood130 : (state.rainMmH >= 90 ? state.data.flood100 : state.data.flood78);
+      const fc = state.mode === "storm78" ? state.data.flood78 : (state.mode === "storm100" ? state.data.flood100 : state.data.flood130);
       const cols = { 30: "#38bdf8", 50: "#0284c7", 100: "#2563eb", 150: "#7c3aed", 220: "#dc2626" };
       L.geoJSON(fc, {
-        pane: "floodPane", renderer: canvasRenderer, interactive: false,
-        style: (f) => ({ color: cols[f.properties.depth_cm] || "#38bdf8", weight: 0.5, fillColor: cols[f.properties.depth_cm] || "#38bdf8", fillOpacity: 0.45 })
+        pane: "floodPane", renderer: floodCanvas, interactive: false,
+        style: (f) => ({ color: cols[f.properties.depth_cm] || "#38bdf8", weight: 0.5, fillColor: cols[f.properties.depth_cm] || "#38bdf8", fillOpacity: 0.44 })
       }).addTo(layers.floodSim);
     }
 
@@ -1249,329 +1202,315 @@
       if (state.districtFilter !== "ALL" && p.district_zh !== state.districtFilter) return false;
       if (state.phaseFilter === "excavating") return p.kind === "building" && p.phase === "Excavating";
       if (state.phaseFilter === "deep") return p.kind === "building" && (p.floors_below || 0) >= 3;
-      if (state.phaseFilter === "crit") return p.risk === "crit";
+      if (state.phaseFilter === "flood130") return (p.f130 || 0) > 0 || p.prone;
       if (state.phaseFilter === "pw") return p.kind === "public_work";
       return true;
     }
 
-    function renderAllSitesOnMap() {
+    function renderSitePolygons() {
       layers.buildings.clearLayers();
       layers.publicWorks.clearLayers();
-      let visibleCount = 0;
 
-      // 1,163 Active Building Construction Sites (Canvas-rendered!)
-      for (const f of state.data.buildings.features) {
-        const p = f.properties;
-        if (!passesFilters(p)) continue;
-        visibleCount++;
-        const [lon, lat] = f.geometry.coordinates;
-        const col = riskCol(p.risk);
-        const rad = p.floors_below >= 5 ? 6.5 : (p.floors_below >= 3 ? 5.0 : 3.8);
-        const isExc = p.phase === "Excavating";
-        const m = L.circleMarker([lat, lon], {
-          renderer: canvasRenderer,
-          radius: rad,
-          color: isExc ? "#ffffff" : "#0f172a",
-          weight: isExc ? 1.4 : 0.7,
-          fillColor: col,
-          fillOpacity: p.risk === "crit" ? 0.92 : 0.76
-        });
-        m.on("click", (e) => { L.DomEvent.stopPropagation(e); selectRealSite(f, false); });
-        m.addTo(layers.buildings);
-      }
+      const z = map.getZoom();
+      // Zoom-adaptive polygon stroke weight so real lot footprints stay clearly visible when zoomed out AND sharp when zoomed in!
+      const strokeW = z >= 15 ? 2.0 : (z >= 13 ? 2.4 : 3.2);
 
-      // 115 Active Municipal Public Works
-      for (const f of state.data.publicWorks.features) {
-        const p = f.properties;
-        if (!passesFilters(p)) continue;
-        visibleCount++;
-        const [lon, lat] = f.geometry.coordinates;
-        const m = L.circleMarker([lat, lon], {
-          renderer: canvasRenderer,
-          radius: 5.2,
-          color: "#ffffff",
-          weight: 1.3,
-          fillColor: "#a78bfa",
-          fillOpacity: 0.90
-        });
-        m.on("click", (e) => { L.DomEvent.stopPropagation(e); selectRealSite(f, false); });
-        m.addTo(layers.publicWorks);
-      }
+      const filteredBldg = state.data.buildings.features.filter((f) => passesFilters(f.properties));
+      const filteredPw = state.data.publicWorks.features.filter((f) => passesFilters(f.properties));
 
-      document.getElementById("hdrVisibleCnt").textContent = visibleCount.toLocaleString();
-    }
-
-    function renderActiveSiteOverlay() {
-      layers.activeOverlay.clearLayers();
-      const s = state.activeSite;
-      if (!s) return;
-      const [lat, lon] = s.centroid;
-
-      // 300 m flood influence ring
-      L.circle([lat, lon], {
-        pane: "activePane", radius: 300, color: "#fb923c", weight: 2.0,
-        dashArray: "6 5", fillColor: "#f97316", fillOpacity: 0.08, interactive: false
-      }).addTo(layers.activeOverlay);
-
-      // Dashed green discharge link to nearest Taipei pumping station
-      if (s.p_lat && s.p_lon) {
-        L.polyline([[lat, lon], [s.p_lat, s.p_lon]], {
-          pane: "activePane", color: "#10b981", weight: 2.8, dashArray: "6 5", opacity: 0.95, interactive: false
-        }).addTo(layers.activeOverlay);
-        L.circleMarker([s.p_lat, s.p_lon], {
-          pane: "activePane", radius: 7.5, color: "#fff", weight: 2, fillColor: "#10b981", fillOpacity: 0.95
-        }).bindPopup(`<strong>${s.pump_stn} 抽水站</strong><br/>${s.river} • ${s.pump_dist} m`).addTo(layers.activeOverlay);
-      }
-
-      // Highlighted pulsing target marker on active real construction site
-      L.marker([lat, lon], {
-        pane: "activePane", zIndexOffset: 1000,
-        icon: L.divIcon({
-          className: "", iconSize: [28, 28], iconAnchor: [14, 14],
-          html: `<div style="width:28px;height:28px;border-radius:50%;background:rgba(250,204,21,0.28);border:2.5px solid #facc15;display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(250,204,21,0.9);"><div style="width:9px;height:9px;border-radius:50%;background:#fff;"></div></div>`
-        })
-      }).addTo(layers.activeOverlay);
-    }
-
-    // =========================================================================
-    // 6. SELECT REAL SITE / CUSTOM SITE / UPDATE SIMULATOR
-    // =========================================================================
-    function selectRealSite(feat, fly = true) {
-      const p = feat.properties;
-      const [lon, lat] = feat.geometry.coordinates;
-      state.customMode = false;
-      updateCustomModeUI();
-
-      state.activeSite = { ...p, centroid: [lat, lon], isCustom: false };
-      state.overrides = {
-        phase: p.kind === "public_work" ? "Excavating" : p.phase,
-        area_m2: p.area_m2,
-        depth_m: p.depth_m,
-        curb_cm: p.curb_cm,
-        pump_m3h: p.pump_m3h,
-        sump_m3: p.sump_m3,
-        rainMmH: state.rainMmH,
-        durationHr: state.durationHr
-      };
-      syncSliders();
-      updateSimulatorUI();
-      renderActiveSiteOverlay();
-      highlightHotspotChip();
-      if (fly) map.flyTo([lat, lon], 15, { duration: 0.6 });
-    }
-
-    function analyzeCustomSiteAt(lat, lon) {
-      const checkF = (fc) => {
-        let best = 0;
-        for (const f of fc.features) if (ptInGeom(lon, lat, f.geometry) && f.properties.depth_cm > best) best = f.properties.depth_cm;
-        return best;
-      };
-      const f78 = checkF(state.data.flood78), f100 = checkF(state.data.flood100), f130 = checkF(state.data.flood130);
-
-      let distZh = "臺北市", distEn = "Taipei";
-      for (const f of state.data.districts.features) {
-        if (ptInGeom(lon, lat, f.geometry)) { distZh = f.properties.name_zh; distEn = f.properties.name_en; break; }
-      }
-      let catchName = "山坡地／非主要抽水集水區";
-      for (const f of state.data.catchments.features) {
-        if (ptInGeom(lon, lat, f.geometry)) { catchName = f.properties.name || f.properties.region; break; }
-      }
-      let bestP = null, bestD = Infinity;
-      for (const f of state.data.pumps.features) {
-        const [plon, plat] = f.geometry.coordinates, d = haversineM(lat, lon, plat, plon);
-        if (d < bestD) { bestD = d; bestP = { ...f.properties, lat: plat, lon: plon }; }
-      }
-      let hCnt = 0, hMax = 0;
-      for (const f of state.data.historical.features) {
-        const c = f.properties.c;
-        if (ptInGeom(lon, lat, f.geometry) || (c && haversineM(lat, lon, c[0], c[1]) <= 300)) {
-          hCnt++; if (f.properties.depth_cm > hMax) hMax = f.properties.depth_cm;
+      L.geoJSON({ type: "FeatureCollection", features: filteredBldg }, {
+        pane: "sitePolyPane",
+        renderer: siteCanvas,
+        style: (f) => {
+          const col = siteMapColor(f.properties);
+          return { color: col, weight: strokeW, opacity: 0.92, fillColor: col, fillOpacity: 0.55 };
+        },
+        onEachFeature: (f, l) => {
+          const p = f.properties;
+          l.bindTooltip(`<strong>${p.district_zh} ${p.address || p.permit_no}</strong><br/>${p.stage_zh} • B${p.floors_below} (${p.depth_m}m) • ${p.t_flood} mm/h`, { sticky: true, direction: "top" });
+          l.on("click", (e) => { L.DomEvent.stopPropagation(e); selectSite(f, false); });
         }
+      }).addTo(layers.buildings);
+
+      L.geoJSON({ type: "FeatureCollection", features: filteredPw }, {
+        pane: "sitePolyPane",
+        renderer: siteCanvas,
+        style: (f) => {
+          const col = siteMapColor(f.properties);
+          return { color: col, weight: strokeW, opacity: 0.92, fillColor: col, fillOpacity: 0.55 };
+        },
+        onEachFeature: (f, l) => {
+          const p = f.properties;
+          l.bindTooltip(`<strong>${p.name}</strong><br/>${p.district_zh} • ${p.agency}`, { sticky: true, direction: "top" });
+          l.on("click", (e) => { L.DomEvent.stopPropagation(e); selectSite(f, false); });
+        }
+      }).addTo(layers.publicWorks);
+
+      document.getElementById("visibleBadge").textContent = (filteredBldg.length + filteredPw.length).toLocaleString();
+    }
+
+    function renderActiveSelectionOverlay() {
+      layers.activeOverlay.clearLayers();
+      const f = state.activeSite;
+      if (!f) return;
+      const p = f.properties;
+      const [lat, lon] = p.c;
+
+      // Highlight the exact selected construction site polygon in crisp gold!
+      L.geoJSON(f, {
+        pane: "activePane", interactive: false,
+        style: { color: "#facc15", weight: 3.5, fillColor: "#facc15", fillOpacity: 0.32 }
+      }).addTo(layers.activeOverlay);
+
+      // 300 m historical flood assessment ring
+      L.circle([lat, lon], {
+        pane: "activePane", radius: 300, color: "#fb923c", weight: 1.6,
+        dashArray: "5 5", fillColor: "#f97316", fillOpacity: 0.05, interactive: false
+      }).addTo(layers.activeOverlay);
+
+      // Green line to nearest pumping station
+      if (p.p_lat && p.p_lon) {
+        L.polyline([[lat, lon], [p.p_lat, p.p_lon]], {
+          pane: "activePane", color: "#10b981", weight: 2.2, dashArray: "6 5", opacity: 0.9, interactive: false
+        }).addTo(layers.activeOverlay);
+        L.circleMarker([p.p_lat, p.p_lon], {
+          pane: "pumpMarkerPane", radius: 6.5, color: "#fff", weight: 1.8, fillColor: "#10b981", fillOpacity: 0.95
+        }).bindPopup(`<strong>${p.pump_stn} 抽水站</strong><br/>${p.river} • ${p.pump_dist} m`).addTo(layers.activeOverlay);
       }
-      let prone = false;
-      for (const f of state.data.floodProne.features) if (ptInGeom(lon, lat, f.geometry)) { prone = true; break; }
-
-      state.activeSite = {
-        id: "CUSTOM", kind: "custom", isCustom: true,
-        permit_no: "Custom Test Lot", address: `${distZh} (${lat.toFixed(4)}, ${lon.toFixed(4)})`,
-        district_zh: distZh, district_en: distEn, phase: "Excavating", stage_zh: "自訂測試基地",
-        floors_above: 15, floors_below: 4, structure: "RC/SRC", area_m2: 3000, depth_m: 15.0,
-        curb_cm: 30, pump_m3h: 120, sump_m3: 250, f78, f100, f130, prone,
-        catchment: catchName, pump_stn: bestP ? bestP.name : "—", river: bestP ? bestP.river : "",
-        pump_dist: Math.round(bestD), p_lat: bestP ? bestP.lat : null, p_lon: bestP ? bestP.lon : null,
-        h_cnt: hCnt, h_max: hMax, centroid: [lat, lon]
-      };
-      state.overrides = {
-        phase: "Excavating", area_m2: 3000, depth_m: 15.0, curb_cm: 30, pump_m3h: 120, sump_m3: 250,
-        rainMmH: state.rainMmH, durationHr: state.durationHr
-      };
-      state.customMode = false;
-      updateCustomModeUI();
-      syncSliders();
-      updateSimulatorUI();
-      renderActiveSiteOverlay();
-      highlightHotspotChip();
-      map.flyTo([lat, lon], Math.max(15, map.getZoom()), { duration: 0.45 });
     }
 
-    function syncSliders() {
-      const o = state.overrides;
-      document.getElementById("slPhase").value = o.phase;
-      document.getElementById("slRain").value = o.rainMmH;
-      document.getElementById("slCurb").value = o.curb_cm;
-      document.getElementById("slPump").value = o.pump_m3h;
-      document.getElementById("slSump").value = o.sump_m3;
-      document.getElementById("slDepth").value = o.depth_m;
-      document.getElementById("slArea").value = Math.min(25000, Math.round(o.area_m2));
+    // =========================================================================
+    // 7. SITE INSPECTOR, 7-DAY FORECAST CHART & IDF FLOOD THRESHOLD TABLE
+    // =========================================================================
+    async function selectSite(feat, fly = true) {
+      state.activeSite = feat;
+      const p = feat.properties;
+      state.equipOverride = { curb_cm: p.curb_cm, pump_m3h: p.pump_m3h, sump_m3: p.sump_m3 };
+      document.getElementById("inCurb").value = p.curb_cm;
+      document.getElementById("inPump").value = p.pump_m3h;
+      document.getElementById("inSump").value = p.sump_m3;
 
-      document.getElementById("vRain").textContent = `${o.rainMmH} mm/h`;
-      document.getElementById("vCurb").textContent = `${o.curb_cm} cm`;
-      document.getElementById("vPump").textContent = `${o.pump_m3h} m³/h`;
-      document.getElementById("vSump").textContent = `${o.sump_m3.toLocaleString()} m³`;
-      document.getElementById("vDepth").textContent = `${o.depth_m.toFixed(1)} m`;
-      document.getElementById("vArea").textContent = `${Math.round(o.area_m2).toLocaleString()} m²`;
+      renderActiveSelectionOverlay();
+      if (fly) map.flyTo(p.c, 16, { duration: 0.6 });
+
+      // Render immediately with Taipei city weather, then refine with exact per-site Open-Meteo 7-day forecast!
+      state.activeSiteWx = { current: { rain: state.cityWeather.rain, precipitation: state.cityWeather.rain }, hourly: state.cityWeather.hourly, daily: state.cityWeather.daily };
+      renderSiteInspector();
+
+      try {
+        const wx = await fetchOpenMeteo(p.c[0], p.c[1]);
+        if (state.activeSite && state.activeSite.properties.id === p.id) {
+          state.activeSiteWx = wx;
+          renderSiteInspector();
+        }
+      } catch (e) { console.warn("Site forecast fallback to citywide:", e); }
     }
 
-    function updateSimulatorUI() {
-      const s = state.activeSite;
-      const sim = computePitSim(s, state.overrides);
+    function fmtForecastDate(isoDate) {
+      const d = new Date(isoDate + "T00:00:00+08:00");
+      const daysEn = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const daysZh = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
+      return { day: state.lang === "zh" ? daysZh[d.getDay()] : daysEn[d.getDay()], md: `${d.getMonth()+1}/${d.getDate()}` };
+    }
+
+    function fmtHourWindow(isoTime) {
+      if (!isoTime) return "—";
+      const [datePart, timePart] = isoTime.split("T");
+      const fd = fmtForecastDate(datePart);
+      return `${fd.day} ${fd.md} ${timePart}`;
+    }
+
+    function renderSiteInspector() {
+      if (!state.activeSite) return;
+      const p = state.activeSite.properties;
       const isZh = state.lang === "zh";
+      const th = calcSiteThresholds(p, state.equipOverride);
+      const ev = evaluateLiveAnd7DayPossibility(p, state.activeSiteWx, th);
 
-      if (s.kind === "public_work") {
-        document.getElementById("simSiteName").textContent = s.name;
-        document.getElementById("simSiteMeta").textContent = `${isZh ? s.district_zh : s.district_en} • ${s.agency} • ${s.start_date} ~ ${s.end_date}`;
-        document.getElementById("simPhaseBadge").innerHTML = `<span class="badge b-pw">${isZh ? "公共工程" : "Public Works"}</span>`;
-        document.getElementById("permitStrip").innerHTML = `
-          <span>${isZh ? "工程預算" : "Budget"}: <strong>NT$${s.cost_m}M</strong></span>
-          <span>• ${isZh ? "工期" : "Schedule"}: <strong>${s.start_date}–${s.end_date}</strong></span>
+      // 1. Header & Official Permit Specs
+      if (p.kind === "public_work") {
+        document.getElementById("siteTitle").textContent = p.name;
+        document.getElementById("siteSub").textContent = `${isZh ? p.district_zh : p.district_en} • ${p.agency}`;
+        document.getElementById("siteStageBadge").innerHTML = `<span class="badge b-pw">${isZh ? "公共工程" : "Public Works"}</span>`;
+        document.getElementById("specGrid").innerHTML = `
+          <div class="spec-cell"><div class="spec-lbl">${isZh ? "預估工區面積" : "Work Area"}</div><div class="spec-val">${Math.round(p.area_m2).toLocaleString()} m²</div></div>
+          <div class="spec-cell"><div class="spec-lbl">${isZh ? "預估開挖深" : "Est. Depth"}</div><div class="spec-val">${p.depth_m} m</div></div>
+          <div class="spec-cell"><div class="spec-lbl">${isZh ? "決標預算" : "Budget"}</div><div class="spec-val">NT$${p.cost_m}M</div></div>
         `;
       } else {
-        document.getElementById("simSiteName").textContent = `${isZh ? s.district_zh : s.district_en} · ${s.address || s.permit_no}`;
-        document.getElementById("simSiteMeta").textContent = `${s.permit_no} • ${s.centroid[0].toFixed(4)}°N, ${s.centroid[1].toFixed(4)}°E`;
-        document.getElementById("simPhaseBadge").innerHTML = `<span class="badge b-phase">${isZh ? s.stage_zh : `${sim.phase} (${s.stage_zh})`}</span>`;
-        document.getElementById("permitStrip").innerHTML = `
-          <span>${isZh ? "樓層" : "Floors"}: <strong>${s.floors_above}F / B${s.floors_below}</strong></span>
-          <span>• ${isZh ? "開挖深" : "Depth"}: <strong>${s.depth_m}m</strong></span>
-          <span>• ${isZh ? "面積" : "Area"}: <strong>${Math.round(s.area_m2).toLocaleString()}m²</strong></span>
-          ${s.structure ? `<span>• <strong>${s.structure}</strong></span>` : ""}
+        document.getElementById("siteTitle").textContent = `${isZh ? p.district_zh : p.district_en} · ${p.address || p.permit_no}`;
+        document.getElementById("siteSub").textContent = `${p.permit_no} • ${p.c[0].toFixed(5)}°N, ${p.c[1].toFixed(5)}°E`;
+        document.getElementById("siteStageBadge").innerHTML = `<span class="badge b-info">${isZh ? p.stage_zh : `${p.phase} (${p.stage_zh})`}</span>`;
+        document.getElementById("specGrid").innerHTML = `
+          <div class="spec-cell"><div class="spec-lbl">${isZh ? "樓層規模" : "Floors"}</div><div class="spec-val">${p.floors_above}F / B${p.floors_below}</div></div>
+          <div class="spec-cell"><div class="spec-lbl">${isZh ? "開挖深度" : "Excav. Depth"}</div><div class="spec-val">${p.depth_m} m</div></div>
+          <div class="spec-cell"><div class="spec-lbl">${isZh ? "開挖面積" : "Pit Area"}</div><div class="spec-val">${Math.round(p.area_m2).toLocaleString()} m²</div></div>
         `;
       }
-      document.getElementById("simRiskBadge").innerHTML = riskBadge(sim.risk);
 
-      renderPitSvg(sim);
+      const tierMap = {
+        crit: ["b-crit", isZh ? "高淹水警報" : "FLOOD ALERT"],
+        high: ["b-high", isZh ? "注意積水風險" : "HIGH WATCH"],
+        warn: ["b-warn", isZh ? "降雨警戒監測" : "RAIN WATCH"],
+        safe: ["b-safe", isZh ? "目前正常安全" : "NORMAL / SAFE"]
+      }[ev.statusTier];
+      document.getElementById("siteStatusBadge").innerHTML = `<span class="badge ${tierMap[0]}">${tierMap[1]}</span>`;
 
-      document.getElementById("kRainVal").textContent = `${Math.round(sim.directRainM3).toLocaleString()} m³`;
-      document.getElementById("kRainSub").textContent = `${sim.rain} mm/h × ${sim.dur} hr`;
+      // 2. Flood Possibility (%) & WHEN Card
+      const pCls = ev.floodPossPct >= 50 || ev.statusTier === "crit" ? "poss-crit" : (ev.floodPossPct >= 20 || ev.statusTier === "warn" ? "poss-warn" : "poss-safe");
+      const pCol = ev.floodPossPct >= 50 ? "#ef4444" : (ev.floodPossPct >= 20 ? "#f59e0b" : "#10b981");
 
-      const ovEl = document.getElementById("kOverVal");
-      ovEl.textContent = `${Math.round(sim.overtopM3).toLocaleString()} m³`;
-      ovEl.style.color = sim.overtopCm > 0 ? "#ef4444" : "#10b981";
-      document.getElementById("kOverSub").textContent = sim.overtopCm > 0
-        ? `${t("overtopWarn")} +${sim.overtopCm} cm!`
-        : `${t("barrierHolds")} (Street ${sim.streetCm} cm)`;
-
-      const stEl = document.getElementById("kStoredVal");
-      stEl.textContent = `${Math.round(sim.netStoredM3).toLocaleString()} m³`;
-      stEl.style.color = riskCol(sim.risk);
-      document.getElementById("kStoredSub").textContent = `${sim.pitWaterDepthM.toFixed(2)} m ${t("pitWaterDepth")} • ${sim.sumpPct}% ${t("sumpUsed")}`;
-
-      const drEl = document.getElementById("kDrainVal");
-      drEl.textContent = sim.drainHrs > 0 ? `${sim.drainHrs.toFixed(1)} hr` : "0.0 hr";
-      drEl.style.color = sim.drainHrs >= 12 ? "#f97316" : (sim.drainHrs >= 4 ? "#f59e0b" : "#10b981");
-      document.getElementById("kDrainSub").textContent = sim.drainHrs > 0 ? t("afterStorm") : t("pumpsOk");
-
-      // Engineering Advisory
-      const advCls = sim.risk === "crit" ? "adv-crit" : (sim.risk === "safe" ? "adv-safe" : "adv-warn");
-      const lines = [];
-      if (sim.overtopCm > 0) {
-        lines.push(isZh
-          ? `⚠ <strong>道路洪水漫淹警報：</strong>外部街道路面淹水達 <strong>${sim.streetCm} cm</strong>，超出工地擋水高 ${sim.curbCm} cm！請立即將防水閘門／沙包提高至 <strong>${sim.recCurbCm} cm</strong>（含 30 cm 出水高）。`
-          : `⚠ <strong>Street Flood Overtopping:</strong> Surrounding street floods to <strong>${sim.streetCm} cm</strong> (> ${sim.curbCm} cm barrier)! Raise floodgate/sandbags to <strong>${sim.recCurbCm} cm</strong> (+30 cm freeboard).`);
-      }
-      if (sim.extraPumpM3h > 0) {
-        lines.push(isZh
-          ? `🔧 <strong>抽水與蓄水整備：</strong>現有 ${sim.pumpM3h} m³/h 需 ${sim.drainHrs.toFixed(1)} 小時抽乾，建議預置 <strong>+${sim.extra6InchPumps} 台 6 吋沉水泵（+${sim.extraPumpM3h} m³/h）</strong>將排空時間降至 4 小時內。`
-          : `🔧 <strong>Dewatering Plan:</strong> Current ${sim.pumpM3h} m³/h pumps need ${sim.drainHrs.toFixed(1)} hrs to drain. Stage <strong>+${sim.extra6InchPumps} 6-inch pumps (+${sim.extraPumpM3h} m³/h)</strong> for ≤4 hr clearance.`);
+      let whenLine, detailLine;
+      if (ev.firstRiskTime) {
+        whenLine = isZh
+          ? `預計風險時段：${fmtHourWindow(ev.firstRiskTime)}（未來 7 日共 ${ev.riskHoursCount} 小時達警戒）`
+          : `Expected Risk Window: ${fmtHourWindow(ev.firstRiskTime)} (${ev.riskHoursCount}h above threshold)`;
       } else {
-        lines.push(isZh
-          ? `✓ <strong>防洪整備充足：</strong>目前擋水高度 (${sim.curbCm} cm) 與抽水機排量 (${sim.pumpM3h} m³/h) 可有效控制本場暴雨。`
-          : `✓ <strong>Preparedness Adequate:</strong> Current barrier (${sim.curbCm} cm) and pumps (${sim.pumpM3h} m³/h) safely control this storm.`);
+        whenLine = isZh
+          ? `未來 7 日預計無淹水（最大降雨預估：${fmtHourWindow(ev.peakHrTime)}，${ev.peakHrRain.toFixed(1)} mm/h）`
+          : `No flood predicted in next 7 days (Peak rain: ${fmtHourWindow(ev.peakHrTime)}, ${ev.peakHrRain.toFixed(1)} mm/h)`;
       }
-      if ((s.h_cnt || 0) > 0 && (s.h_max || 0) >= 50) {
-        lines.push(isZh
-          ? `📌 <strong>歷史積水紀錄：</strong>300m 內曾有 <strong>${s.h_cnt} 次</strong>真實積水（最深 <strong>${s.h_max} cm</strong>），完工後地下室車道防水閘門須依此高程加強設計。`
-          : `📌 <strong>Historical Record:</strong> <strong>${s.h_cnt} real flood(s)</strong> recorded within 300 m (max <strong>${s.h_max} cm</strong>) — design post-excavation basement ramp floodgates accordingly.`);
-      }
-      document.getElementById("simAdvisory").innerHTML = `<div class="adv-box ${advCls}">${lines.map((l) => `<div>${l}</div>`).join("")}</div>`;
+      detailLine = isZh
+        ? `目前室外即時雨強為 <strong>${ev.nowRain.toFixed(1)} mm/h</strong>；未來 7 日最高降雨機率 <strong>${ev.maxDailyProb}%</strong>、最大 24 小時累積雨量 <strong>${ev.max24hAccum.toFixed(1)} mm</strong>，遠${ev.peakHrRain >= th.tCrit1h ? "高" : "低"}於本基地 1 小時致災門檻（<strong>${th.tCrit1h.toFixed(1)} mm/h</strong>）。`
+        : `Outside live rain right now is <strong>${ev.nowRain.toFixed(1)} mm/h</strong>. Next 7-day max rain probability is <strong>${ev.maxDailyProb}%</strong> (max 24h sum <strong>${ev.max24hAccum.toFixed(1)} mm</strong>), compared against this site's 1-hr flood threshold of <strong>${th.tCrit1h.toFixed(1)} mm/h</strong>.`;
 
+      document.getElementById("possBanner").innerHTML = `
+        <div class="poss-banner ${pCls}">
+          <div class="poss-top">
+            <span style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-secondary);">${isZh ? "未來 7 日工地淹水可能性與時間" : "7-Day Flood Possibility & Timing"}</span>
+            <span class="poss-pct" style="color:${pCol};">${ev.floodPossPct}%</span>
+          </div>
+          <div class="poss-when">${whenLine}</div>
+          <div class="poss-detail">${detailLine}</div>
+        </div>
+      `;
+
+      // 3. 7-Day Site Weather Strip + Chart
+      const daily = (state.activeSiteWx && state.activeSiteWx.daily) || state.cityWeather.daily;
+      if (daily && daily.time) {
+        const maxP = Math.max(...daily.precipitation_probability_max.map((v) => v || 0));
+        document.getElementById("fcStrip").innerHTML = daily.time.map((dt, idx) => {
+          const fd = fmtForecastDate(dt);
+          const prob = daily.precipitation_probability_max[idx] || 0;
+          const mm = daily.precipitation_sum[idx] || 0;
+          const barCol = prob >= 70 ? "#38bdf8" : (prob >= 40 ? "#818cf8" : "#475569");
+          return `
+            <div class="fc-day ${prob === maxP && prob >= 50 ? "peak" : ""}" title="${wmoLabel(daily.weather_code[idx])}">
+              <div class="fc-dname">${fd.day}</div>
+              <div class="fc-ddate">${fd.md}</div>
+              <div class="fc-prob">${prob}%</div>
+              <div class="fc-bar-bg"><div class="fc-bar-fill" style="width:${prob}%; background:${barCol};"></div></div>
+              <div class="fc-mm">${mm.toFixed(1)}mm</div>
+            </div>`;
+        }).join("");
+
+        renderForecastChart(daily, isZh);
+      }
+
+      // 4. Rainfall Thresholds (Intensity & Duration to Flood This Site)
+      document.getElementById("threshKpis").innerHTML = `
+        <div class="tk-box">
+          <div class="tk-lbl">${isZh ? "開始積水雨強" : "Pump Limit"}</div>
+          <div class="tk-val" style="color:#f59e0b;">${th.tPump.toFixed(1)} <span style="font-size:10px;">mm/h</span></div>
+          <div class="tk-sub">${isZh ? "超過即開始蓄水" : "Water starts rising"}</div>
+        </div>
+        <div class="tk-box">
+          <div class="tk-lbl">${isZh ? "1小時滿載雨強" : "1h Sump Flood"}</div>
+          <div class="tk-val" style="color:#f97316;">${th.tSump1h.toFixed(1)} <span style="font-size:10px;">mm/h</span></div>
+          <div class="tk-sub">${isZh ? "1小時內溢出集水坑" : "Overflows sump in 1h"}</div>
+        </div>
+        <div class="tk-box">
+          <div class="tk-lbl">${isZh ? "道路漫淹門檻" : "Street Overtop"}</div>
+          <div class="tk-val" style="color:${th.tStreet ? "#ef4444" : "#10b981"};">${th.tStreet ? th.tStreet.toFixed(0) + " mm/h" : ">130 mm/h"}</div>
+          <div class="tk-sub">${isZh ? `超過擋水 ${th.curb} cm` : `Exceeds ${th.curb} cm curb`}</div>
+        </div>
+      `;
+
+      const scenarios = [15, 40, 78.8, 100, 130];
+      document.getElementById("idfTableBody").innerHTML = scenarios.map((r) => {
+        const hrs = th.hoursToFillSump(r);
+        const stCm = getStreetFloodCm(p, r);
+        const over = stCm > th.curb;
+        const durStr = hrs === null
+          ? `<span style="color:#10b981;">${isZh ? "不溢流" : "No overflow"}</span>`
+          : (hrs < 1 ? `<span style="color:#ef4444; font-weight:700;">${Math.round(hrs * 60)} ${isZh ? "分鐘" : "min"}</span>` : `<span style="color:${hrs <= 3 ? "#f97316" : "#fcd34d"}; font-weight:700;">${hrs.toFixed(1)} ${isZh ? "小時" : "hr"}</span>`);
+        const stStr = stCm > 0 ? `<span style="color:${over ? "#ef4444" : "#38bdf8"};">${stCm} cm</span>` : "0 cm";
+        let statusStr;
+        if (over) statusStr = `<span style="color:#fca5a5;">${isZh ? "道路漫淹＋坑內積水" : "Street Overtop + Pit Flood"}</span>`;
+        else if (hrs !== null && hrs <= 1.5) statusStr = `<span style="color:#fdba74;">${isZh ? "坑內快速積水" : "Rapid Pit Ponding"}</span>`;
+        else if (hrs !== null) statusStr = `<span style="color:#fde68a;">${isZh ? "持續降雨將積水" : "Gradual Accumulation"}</span>`;
+        else statusStr = `<span style="color:#6ee7b7;">${isZh ? "抽水可控" : "Controlled"}</span>`;
+        return `<tr><td><strong>${r} mm/h</strong></td><td>${durStr}</td><td>${stStr}</td><td>${statusStr}</td></tr>`;
+      }).join("");
+
+      // 5. QGIS Hydrological & Historical Context
       document.getElementById("hydroGrid").innerHTML = `
         <div class="drain-cell">
-          <div style="font-size:10.5px; color:var(--text-secondary);">${isZh ? "所屬雨水集水區" : "Drainage Catchment"}</div>
-          <div style="font-weight:700; color:#f8fafc; margin-top:2px;">${s.catchment}</div>
+          <div style="font-size:10px; color:var(--text-secondary);">${isZh ? "所屬雨水主集水區" : "Drainage Catchment"}</div>
+          <div style="font-weight:700; color:#f8fafc; margin-top:2px;">${p.catchment}</div>
         </div>
         <div class="drain-cell">
-          <div style="font-size:10.5px; color:var(--text-secondary);">${isZh ? "最近抽水站 (排水去向)" : "Nearest Pumping Station"}</div>
-          <div style="font-weight:700; color:#6ee7b7; margin-top:2px;">${s.pump_stn} (${s.pump_dist} m)</div>
-          <div style="font-size:10.5px; color:var(--text-muted);">${s.river}</div>
+          <div style="font-size:10px; color:var(--text-secondary);">${isZh ? "最近抽水站" : "Nearest Pumping Stn."}</div>
+          <div style="font-weight:700; color:#6ee7b7; margin-top:2px;">${p.pump_stn} (${p.pump_dist} m)</div>
+          <div style="font-size:10px; color:var(--text-muted);">${p.river}</div>
         </div>
         <div class="drain-cell">
-          <div style="font-size:10.5px; color:var(--text-secondary);">${isZh ? "官方模擬路面淹水 (cm)" : "Simulated Gate Flood (cm)"}</div>
-          <div style="font-family:var(--font-mono); font-size:11px; font-weight:700; color:#7dd3fc; margin-top:2px; white-space:nowrap;">78.8:${s.f78} | 100:${s.f100} | 130:${s.f130}</div>
+          <div style="font-size:10px; color:var(--text-secondary);">${isZh ? "官方模擬路面深 (cm)" : "Official Flood Sim (cm)"}</div>
+          <div style="font-family:var(--font-mono); font-size:11px; font-weight:700; color:#7dd3fc; margin-top:2px; white-space:nowrap;">78.8:${p.f78} | 100:${p.f100} | 130:${p.f130}</div>
         </div>
         <div class="drain-cell">
-          <div style="font-size:10.5px; color:var(--text-secondary);">${isZh ? "300m 內真實歷史積水" : "300 m Real Flood History"}</div>
-          <div style="font-family:var(--font-mono); font-weight:700; color:${s.h_max >= 100 ? "#fca5a5" : "#fcd34d"}; margin-top:2px;">${s.h_cnt} ${isZh ? "次" : "events"} (Max ${s.h_max} cm)</div>
+          <div style="font-size:10px; color:var(--text-secondary);">${isZh ? "300m 內歷史積水" : "300 m Real Flood History"}</div>
+          <div style="font-family:var(--font-mono); font-weight:700; color:${p.h_max >= 100 ? "#fca5a5" : "#fcd34d"}; margin-top:2px;">${p.h_cnt} ${isZh ? "次" : "events"} (${isZh ? "最深" : "Max"} ${p.h_max} cm)</div>
         </div>
       `;
     }
 
-    function renderHotspots() {
-      const box = document.getElementById("quickHotspots");
-      const isZh = state.lang === "zh";
-      box.innerHTML = state.hotspots.map((f) => {
-        const p = f.properties;
-        const lbl = `${isZh ? p.district_zh.slice(0,2) : p.district_en} B${p.floors_below} (${p.f130}cm)`;
-        return `<button class="q-chip" data-id="${p.id}" type="button" title="${p.permit_no} ${p.address}">${lbl}</button>`;
-      }).join("");
-      box.querySelectorAll(".q-chip").forEach((b) => {
-        b.addEventListener("click", () => {
-          const f = state.hotspots.find((x) => x.properties.id === b.dataset.id);
-          if (f) selectRealSite(f, true);
-        });
-      });
-      highlightHotspotChip();
-    }
-
-    function highlightHotspotChip() {
-      document.querySelectorAll(".q-chip").forEach((b) => {
-        b.classList.toggle("active", state.activeSite && b.dataset.id === state.activeSite.id);
+    function renderForecastChart(daily, isZh) {
+      if (state.charts.forecast) state.charts.forecast.destroy();
+      const labels = daily.time.map((dt) => fmtForecastDate(dt).md);
+      state.charts.forecast = new Chart(document.getElementById("chForecast"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: isZh ? "降雨機率 (%)" : "Rain Prob (%)", data: daily.precipitation_probability_max, backgroundColor: "rgba(56,189,248,0.45)", borderColor: "#38bdf8", borderWidth: 1, borderRadius: 3, yAxisID: "y" },
+            { label: isZh ? "日累計雨量 (mm)" : "Daily Rain (mm)", data: daily.precipitation_sum, type: "line", borderColor: "#f59e0b", backgroundColor: "#f59e0b", tension: 0.3, pointRadius: 3, yAxisID: "y1" }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 10, padding: 6, color: "#94a3b8", font: { size: 10 } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: "#94a3b8", font: { size: 10 } } },
+            y: { position: "left", min: 0, max: 100, grid: { color: "rgba(148,163,184,0.10)" }, ticks: { color: "#38bdf8", font: { size: 9.5 }, callback: (v) => v + "%" } },
+            y1: { position: "right", min: 0, suggestedMax: 25, grid: { display: false }, ticks: { color: "#f59e0b", font: { size: 9.5 }, callback: (v) => v + "mm" } }
+          }
+        }
       });
     }
 
     // =========================================================================
-    // 7. 12-DISTRICT CHARTS & TABLE
+    // 8. 12-DISTRICT ANALYTICS, SEARCH, LEGEND & EVENTS
     // =========================================================================
-    function renderDistrictAnalytics() {
+    function renderDistrictTab() {
       const isZh = state.lang === "zh";
       const dists = state.data.districts.features.map((f) => f.properties);
+      if (state.charts.dPhases) state.charts.dPhases.destroy();
+      if (state.charts.dFlood) state.charts.dFlood.destroy();
 
-      Object.values(state.charts).forEach((c) => c && c.destroy());
-      state.charts = {};
       Chart.defaults.color = "#94a3b8";
       Chart.defaults.font.family = "'Inter', 'Noto Sans TC', sans-serif";
-      Chart.defaults.font.size = 11;
       const grid = "rgba(148,163,184,0.12)";
 
-      // Chart 1: Active Construction Sites by Phase across all 12 districts
       const byTot = [...dists].sort((a, b) => b.total_sites - a.total_sites);
-      state.charts.phases = new Chart(document.getElementById("chPhases"), {
+      state.charts.dPhases = new Chart(document.getElementById("chDistPhases"), {
         type: "bar",
         data: {
           labels: byTot.map((d) => isZh ? d.name_zh : d.name_en),
           datasets: [
-            { label: isZh ? "開挖基礎中" : "Excavating", data: byTot.map((d) => d.excavating), backgroundColor: "#ef4444" },
-            { label: isZh ? "待開挖／放樣" : "Planned", data: byTot.map((d) => d.planned), backgroundColor: "#f59e0b" },
-            { label: isZh ? "地上結構" : "Post-Excav.", data: byTot.map((d) => d.post_excav), backgroundColor: "#38bdf8" }
+            { label: isZh ? "開挖基礎中" : "Excavating", data: byTot.map((d) => d.excavating), backgroundColor: "#0ea5e9" },
+            { label: isZh ? "待開挖／放樣" : "Planned", data: byTot.map((d) => d.planned), backgroundColor: "#14b8a6" },
+            { label: isZh ? "地上結構" : "Post-Excav.", data: byTot.map((d) => d.post_excav), backgroundColor: "#64748b" }
           ]
         },
         options: {
@@ -1581,14 +1520,13 @@
         }
       });
 
-      // Chart 2: 130 mm/h Flood-Exposed Sites (%)
       const byPct = [...dists].sort((a, b) => b.flood130_pct - a.flood130_pct);
-      state.charts.floodPct = new Chart(document.getElementById("chFloodPct"), {
+      state.charts.dFlood = new Chart(document.getElementById("chDistFlood"), {
         type: "bar",
         data: {
           labels: byPct.map((d) => isZh ? d.name_zh : d.name_en),
           datasets: [{
-            label: isZh ? "130mm/h 受淹水影響比例 (%)" : "130 mm/h Flood-Exposed (%)",
+            label: isZh ? "130mm/h 淹水潛勢比例 (%)" : "130 mm/h Exposed (%)",
             data: byPct.map((d) => d.flood130_pct),
             backgroundColor: byPct.map((d) => d.flood130_pct >= 30 ? "#ef4444" : (d.flood130_pct >= 20 ? "#f97316" : "#38bdf8")),
             borderRadius: 4
@@ -1596,40 +1534,50 @@
         },
         options: {
           indexAxis: "y", responsive: true, maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { afterLabel: (ctx) => `${byPct[ctx.dataIndex].flood130_exp} / ${byPct[ctx.dataIndex].total_sites} ${isZh ? "處工地" : "sites"}` } }
-          },
+          plugins: { legend: { display: false } },
           scales: { x: { grid: { color: grid }, ticks: { callback: (v) => v + "%" } }, y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 10.5 } } } }
         }
       });
 
-      // Table
       const tb = document.getElementById("distTableBody");
       tb.innerHTML = byPct.map((d) => `
         <tr data-dist="${d.name_zh}">
           <td>${isZh ? d.name_zh : d.name_en}</td>
           <td>${d.total_sites}</td>
-          <td style="color:#fca5a5;">${d.excavating}</td>
+          <td style="color:#38bdf8;">${d.excavating}</td>
           <td>${d.deep_b3_plus}</td>
           <td style="color:${d.flood130_pct >= 30 ? "#ef4444" : "#7dd3fc"}; font-weight:700;">${d.flood130_pct}%</td>
-          <td style="color:${d.crit_risk >= 20 ? "#ef4444" : "#fcd34d"}; font-weight:700;">${d.crit_risk}</td>
-        </tr>
-      `).join("");
+        </tr>`).join("");
       tb.querySelectorAll("tr").forEach((tr) => tr.addEventListener("click", () => {
         const dn = tr.dataset.dist;
         state.districtFilter = dn;
         document.getElementById("districtFilter").value = dn;
-        renderDistricts();
-        renderAllSitesOnMap();
+        renderTaipeiMaskAndBoundaries();
+        renderSitePolygons();
         const dObj = dists.find((x) => x.name_zh === dn);
         if (dObj) map.flyTo(dObj.centroid, 14, { duration: 0.6 });
       }));
     }
 
-    // =========================================================================
-    // 8. SEARCH, LEGEND, CSV EXPORT, I18N & EVENTS
-    // =========================================================================
+    function renderLegend() {
+      const isZh = state.lang === "zh";
+      const isLive = state.mode === "live";
+      const rows = [
+        `<div class="leg-title">${isZh ? (isLive ? "目前即時狀態圖例" : "防洪風險圖例") : (isLive ? "Live Reality Status" : "Flood Risk Legend")}</div>`,
+        isLive
+          ? `<div class="leg-row"><span class="sw" style="background:#0ea5e9;"></span><span>${isZh ? "開挖基礎中（目前安全）" : "Excavating (Safe Now)"}</span></div>
+             <div class="leg-row"><span class="sw" style="background:#14b8a6;"></span><span>${isZh ? "待開挖／放樣（目前安全）" : "Planned (Safe Now)"}</span></div>
+             <div class="leg-row"><span class="sw" style="background:#10b981;"></span><span>${isZh ? "地上結構（目前安全）" : "Superstructure (Safe Now)"}</span></div>`
+          : `<div class="leg-row"><span class="sw" style="background:#10b981;"></span><span>${isZh ? "可控安全" : "Controlled / Safe"}</span></div>`,
+        `<div class="leg-row"><span class="sw" style="background:#f59e0b;"></span><span>${isZh ? "降雨警戒監測" : "Rain Watch / Accumulating"}</span></div>`,
+        `<div class="leg-row"><span class="sw" style="background:#f97316;"></span><span>${isZh ? "高積水風險" : "High Pit Ponding Risk"}</span></div>`,
+        `<div class="leg-row"><span class="sw" style="background:#ef4444;"></span><span>${isZh ? "達淹水門檻／漫淹警報" : "Flood Threshold Exceeded"}</span></div>`,
+        `<div class="leg-row"><span class="sw" style="background:#a78bfa;"></span><span>${isZh ? "公共工程範圍 (115)" : "Public Works (115)"}</span></div>`,
+        `<div class="leg-row"><span class="sw" style="background:#facc15;"></span><span>${isZh ? "已點選工地範圍" : "Selected Site Footprint"}</span></div>`
+      ];
+      document.getElementById("mapLegend").innerHTML = rows.join("");
+    }
+
     function populateDistrictDropdown() {
       const sel = document.getElementById("districtFilter");
       const cur = state.districtFilter;
@@ -1647,7 +1595,6 @@
       const inp = document.getElementById("searchInput");
       const resBox = document.getElementById("searchResults");
       const clr = document.getElementById("searchClear");
-
       const run = () => {
         const q = inp.value.trim().toLowerCase();
         clr.style.display = q ? "block" : "none";
@@ -1656,13 +1603,13 @@
         for (const f of state.data.buildings.features) {
           const p = f.properties;
           if (`${p.permit_no} ${p.district_zh} ${p.district_en} ${p.address} ${p.stage_zh}`.toLowerCase().includes(q)) hits.push(f);
-          if (hits.length >= 14) break;
+          if (hits.length >= 12) break;
         }
-        if (hits.length < 14) {
+        if (hits.length < 12) {
           for (const f of state.data.publicWorks.features) {
             const p = f.properties;
             if (`${p.name} ${p.district_zh} ${p.agency}`.toLowerCase().includes(q)) hits.push(f);
-            if (hits.length >= 16) break;
+            if (hits.length >= 15) break;
           }
         }
         if (!hits.length) {
@@ -1673,49 +1620,18 @@
         resBox.innerHTML = hits.map((f, i) => {
           const p = f.properties;
           const title = p.kind === "public_work" ? p.name.slice(0, 32) : `${p.district_zh} ${p.address}`;
-          const sub = p.kind === "public_work" ? p.agency : `${p.permit_no} • ${p.stage_zh} • B${p.floors_below}`;
-          return `
-            <div class="sr-item" data-i="${i}">
-              <div style="min-width:0;">
-                <div style="font-weight:600; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</div>
-                <div style="font-size:10.5px; color:#94a3b8;">${sub}</div>
-              </div>
-              <span class="badge ${p.risk === "crit" ? "b-crit" : (p.risk === "high" ? "b-high" : "b-safe")}">${p.f130}cm</span>
-            </div>`;
+          const sub = p.kind === "public_work" ? p.agency : `${p.permit_no} • ${p.stage_zh} • B${p.floors_below} (${p.depth_m}m)`;
+          return `<div class="sr-item" data-i="${i}"><div style="min-width:0;"><div style="font-weight:600; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</div><div style="font-size:10.5px; color:#94a3b8;">${sub}</div></div><span class="badge b-info">${p.t_flood}mm/h</span></div>`;
         }).join("");
         resBox.style.display = "block";
         resBox.querySelectorAll(".sr-item").forEach((el) => el.addEventListener("click", () => {
-          selectRealSite(hits[parseInt(el.dataset.i, 10)], true);
+          selectSite(hits[parseInt(el.dataset.i, 10)], true);
           resBox.style.display = "none";
         }));
       };
       inp.addEventListener("input", run);
       clr.addEventListener("click", () => { inp.value = ""; run(); });
       document.addEventListener("click", (e) => { if (!e.target.closest(".search-wrap")) resBox.style.display = "none"; });
-    }
-
-    function renderLegend() {
-      const isZh = state.lang === "zh";
-      const rows = [
-        `<div class="leg-title">${isZh ? "圖例 Map Legend" : "Map Legend"}</div>`,
-        `<div class="leg-row"><span class="sw" style="background:#ef4444; border-radius:50%;"></span><span>${t("riskCrit")}</span></div>`,
-        `<div class="leg-row"><span class="sw" style="background:#f97316; border-radius:50%;"></span><span>${t("riskHigh")}</span></div>`,
-        `<div class="leg-row"><span class="sw" style="background:#f59e0b; border-radius:50%;"></span><span>${t("riskWarn")}</span></div>`,
-        `<div class="leg-row"><span class="sw" style="background:#10b981; border-radius:50%;"></span><span>${t("riskSafe")}</span></div>`,
-        `<div class="leg-row"><span class="sw" style="background:#a78bfa; border-radius:50%;"></span><span>${isZh ? "公共工程工地 (115)" : "Public Works (115)"}</span></div>`,
-        `<div class="leg-row"><span class="sw" style="background:#38bdf8;"></span><span>${isZh ? "模擬道路積水區" : "Simulated Street Flood"}</span></div>`,
-        document.getElementById("chkHist").checked ? `<div class="leg-row"><span class="sw" style="background:#6366f1;"></span><span>${isZh ? "歷史積水紀錄 (739)" : "Historical Floods (739)"}</span></div>` : "",
-        `<div class="leg-row"><span class="sw" style="background:#ec4899;"></span><span>${isZh ? "易積水地區 (9)" : "Flood-Prone Zones (9)"}</span></div>`
-      ];
-      document.getElementById("mapLegend").innerHTML = rows.filter(Boolean).join("");
-    }
-
-    function updateCustomModeUI() {
-      const btn = document.getElementById("btnCustomMode");
-      btn.classList.toggle("active", state.customMode);
-      btn.textContent = state.customMode ? t("btnCustomOn") : t("btnCustom");
-      document.getElementById("mapHintText").textContent = state.customMode ? t("mapHintCustom") : t("mapHint");
-      document.getElementById("map").style.cursor = state.customMode ? "crosshair" : "";
     }
 
     function applyLanguage() {
@@ -1725,33 +1641,33 @@
       document.getElementById("btnZh").classList.toggle("active", isZh);
       document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
       document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
-      Array.from(document.getElementById("slPhase").options).forEach((o) => { o.textContent = I18N[state.lang].phaseOpts[o.value]; });
-      Array.from(document.getElementById("choroSelect").options).forEach((o) => { o.textContent = I18N[state.lang].choroOpts[o.value]; });
+      Array.from(document.getElementById("viewMode").options).forEach((o) => { o.textContent = I18N[state.lang].modes[o.value]; });
+      document.getElementById("qgisConnList").innerHTML = I18N[state.lang].qgisConn.map((s) => `<li>${s}</li>`).join("");
       document.getElementById("srcList").innerHTML = I18N[state.lang].srcItems.map((s) => `<li>${s}</li>`).join("");
-      document.getElementById("wfList").innerHTML = I18N[state.lang].wfItems.map((s) => `<li>${s}</li>`).join("");
-      updateCustomModeUI();
+      const cc = document.getElementById("cursorCoords");
+      cc.textContent = cc.textContent.replace(/^(Taipei WGS84:|臺北市 WGS84:)/, isZh ? "臺北市 WGS84:" : "Taipei WGS84:");
+      updateLiveHeaderWeather();
       renderLegend();
       if (state.data.districts) {
         populateDistrictDropdown();
-        renderDistricts();
-        renderHotspots();
-        renderDistrictAnalytics();
-        if (state.activeSite) updateSimulatorUI();
+        renderTaipeiMaskAndBoundaries();
+        renderDistrictTab();
+        if (state.activeSite) renderSiteInspector();
       }
     }
 
-    function exportFilteredCsv() {
-      const cols = ["Permit_No","District","Address","Phase","Official_Stage","Floors_Above","Floors_Below","Pit_Area_m2","Excav_Depth_m","Flood_78_cm","Flood_100_cm","Flood_130_cm","In_Flood_Prone","Hist_Floods_300m","Hist_Max_cm","Catchment","Nearest_Pump_Station","Pump_Dist_m","Risk_Tier"];
+    function exportCsv() {
+      const cols = ["Permit_No","District","Address","Phase","Official_Stage","Floors_Below","Excav_Depth_m","Pit_Area_m2","Pump_Limit_mmh","Sump_1h_Threshold_mmh","Street_Overtop_mmh","Flood78_cm","Flood100_cm","Flood130_cm","Hist_300m_Count","Hist_300m_Max_cm","Catchment","Nearest_Pump_Station","Pump_Dist_m"];
       const lines = [cols.join(",")];
       for (const f of state.data.buildings.features) {
         const p = f.properties;
         if (!passesFilters(p)) continue;
-        lines.push([`"${p.permit_no}"`, `"${p.district_zh}"`, `"${p.address}"`, p.phase, `"${p.stage_zh}"`, p.floors_above, p.floors_below, p.area_m2, p.depth_m, p.f78, p.f100, p.f130, p.prone ? 1 : 0, p.h_cnt, p.h_max, `"${p.catchment}"`, `"${p.pump_stn}"`, p.pump_dist, p.risk].join(","));
+        lines.push([`"${p.permit_no}"`, `"${p.district_zh}"`, `"${p.address}"`, p.phase, `"${p.stage_zh}"`, p.floors_below, p.depth_m, p.area_m2, p.t_cont, p.t_sump1h, p.t_street ?? ">130", p.f78, p.f100, p.f130, p.h_cnt, p.h_max, `"${p.catchment}"`, `"${p.pump_stn}"`, p.pump_dist].join(","));
       }
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `taipei_real_construction_flood_audit_${state.districtFilter}.csv`;
+      a.download = `taipei_active_construction_flood_thresholds.csv`;
       a.click();
     }
 
@@ -1765,82 +1681,50 @@
         document.querySelectorAll(".tab-pane").forEach((x) => x.classList.remove("active"));
         b.classList.add("active");
         document.getElementById("pane-" + b.dataset.tab).classList.add("active");
-        if (b.dataset.tab === "analytics") setTimeout(() => Object.values(state.charts).forEach((c) => c && c.resize()), 50);
+        if (b.dataset.tab === "districts") setTimeout(() => { state.charts.dPhases && state.charts.dPhases.resize(); state.charts.dFlood && state.charts.dFlood.resize(); }, 50);
       }));
 
-      document.querySelectorAll(".storm-btn").forEach((b) => b.addEventListener("click", () => {
-        document.querySelectorAll(".storm-btn").forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
-        state.rainMmH = parseFloat(b.dataset.rain);
-        state.overrides.rainMmH = state.rainMmH;
-        document.getElementById("slRain").value = state.rainMmH;
-        document.getElementById("vRain").textContent = `${state.rainMmH} mm/h`;
-        renderActiveFloodSim();
-        updateSimulatorUI();
-      }));
-
-      document.getElementById("hdrDuration").addEventListener("change", (e) => {
-        state.durationHr = parseFloat(e.target.value);
-        state.overrides.durationHr = state.durationHr;
-        updateSimulatorUI();
+      document.getElementById("viewMode").addEventListener("change", (e) => {
+        state.mode = e.target.value;
+        const isStress = state.mode.startsWith("storm");
+        document.getElementById("chkFloodSim").checked = isStress;
+        if (isStress) { renderFloodSimOverlay(); map.addLayer(layers.floodSim); }
+        else map.removeLayer(layers.floodSim);
+        renderSitePolygons();
+        renderLegend();
+        renderSiteInspector();
       });
-
-      document.getElementById("btnCustomMode").addEventListener("click", () => { state.customMode = !state.customMode; updateCustomModeUI(); });
 
       document.querySelectorAll(".f-pill").forEach((p) => p.addEventListener("click", () => {
         document.querySelectorAll(".f-pill").forEach((x) => x.classList.remove("active"));
         p.classList.add("active");
         state.phaseFilter = p.dataset.flt;
-        renderAllSitesOnMap();
+        renderSitePolygons();
       }));
 
       document.getElementById("districtFilter").addEventListener("change", (e) => {
         state.districtFilter = e.target.value;
-        renderDistricts();
-        renderAllSitesOnMap();
+        renderTaipeiMaskAndBoundaries();
+        renderSitePolygons();
         if (state.districtFilter !== "ALL") {
           const d = state.data.districts.features.find((f) => f.properties.name_zh === state.districtFilter);
           if (d) map.flyTo(d.properties.centroid, 14, { duration: 0.6 });
-        } else map.flyTo([25.060, 121.555], 12, { duration: 0.6 });
+        } else map.flyTo([25.068, 121.555], 12, { duration: 0.6 });
       });
 
-      document.getElementById("choroSelect").addEventListener("change", (e) => { state.choroMode = e.target.value; renderDistricts(); });
-      document.getElementById("btnExportCsv").addEventListener("click", exportFilteredCsv);
-
-      const onSlider = () => {
-        state.overrides.phase = document.getElementById("slPhase").value;
-        state.overrides.rainMmH = parseFloat(document.getElementById("slRain").value);
-        state.overrides.curb_cm = parseFloat(document.getElementById("slCurb").value);
-        state.overrides.pump_m3h = parseFloat(document.getElementById("slPump").value);
-        state.overrides.sump_m3 = parseFloat(document.getElementById("slSump").value);
-        state.overrides.depth_m = parseFloat(document.getElementById("slDepth").value);
-        state.overrides.area_m2 = parseFloat(document.getElementById("slArea").value);
-        state.rainMmH = state.overrides.rainMmH;
-        syncSliders();
-        renderActiveFloodSim();
-        updateSimulatorUI();
-      };
-      ["slPhase", "slRain", "slCurb", "slPump", "slSump", "slDepth", "slArea"].forEach((id) => document.getElementById(id).addEventListener("input", onSlider));
-
-      document.getElementById("btnResetSite").addEventListener("click", () => {
-        const s = state.activeSite;
-        state.overrides = {
-          phase: s.kind === "public_work" ? "Excavating" : s.phase,
-          area_m2: s.area_m2, depth_m: s.depth_m, curb_cm: s.curb_cm,
-          pump_m3h: s.pump_m3h, sump_m3: s.sump_m3,
-          rainMmH: state.rainMmH, durationHr: state.durationHr
-        };
-        syncSliders();
-        updateSimulatorUI();
+      // Optional equipment override inputs
+      ["inCurb", "inPump", "inSump"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", () => {
+          state.equipOverride = {
+            curb_cm: parseFloat(document.getElementById("inCurb").value) || 0,
+            pump_m3h: parseFloat(document.getElementById("inPump").value) || 10,
+            sump_m3: parseFloat(document.getElementById("inSump").value) || 20
+          };
+          renderSiteInspector();
+        });
       });
 
-      document.getElementById("btnAutoMitigate").addEventListener("click", () => {
-        const sim = computePitSim(state.activeSite, state.overrides);
-        state.overrides.curb_cm = Math.min(180, sim.recCurbCm);
-        state.overrides.pump_m3h = Math.min(1500, Math.max(state.overrides.pump_m3h, sim.targetPumpFor4h));
-        syncSliders();
-        updateSimulatorUI();
-      });
+      document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
 
       document.getElementById("lpToggle").addEventListener("click", () => {
         const lp = document.getElementById("layerPanel");
@@ -1856,12 +1740,12 @@
       }));
 
       [
-        ["chkBuildings", layers.buildings], ["chkPubWorks", layers.publicWorks],
+        ["chkRadar", layers.radar], ["chkBuildings", layers.buildings], ["chkPubWorks", layers.publicWorks],
         ["chkFloodSim", layers.floodSim], ["chkHist", layers.historical],
         ["chkProne", layers.floodProne], ["chkPumps", layers.pumps], ["chkCatch", layers.catchments]
       ].forEach(([id, lyr]) => document.getElementById(id).addEventListener("change", (e) => {
-        if (e.target.checked) map.addLayer(lyr); else map.removeLayer(lyr);
-        if (id === "chkHist") renderLegend();
+        if (e.target.checked) { if (id === "chkFloodSim") renderFloodSimOverlay(); map.addLayer(lyr); }
+        else map.removeLayer(lyr);
       }));
 
       document.getElementById("chkDistricts").addEventListener("change", (e) => {
@@ -1869,11 +1753,14 @@
         else { map.removeLayer(layers.districts); map.removeLayer(layers.distLabels); }
       });
 
-      document.getElementById("btnFitAll").addEventListener("click", () => map.flyTo([25.060, 121.555], 12, { duration: 0.6 }));
-      document.getElementById("btnZoomSite").addEventListener("click", () => { if (state.activeSite) map.flyTo(state.activeSite.centroid, 15, { duration: 0.6 }); });
+      document.getElementById("btnFitTaipei").addEventListener("click", () => map.flyTo([25.068, 121.555], 12, { duration: 0.6 }));
+      document.getElementById("btnZoomSite").addEventListener("click", () => { if (state.activeSite) map.flyTo(state.activeSite.properties.c, 16, { duration: 0.6 }); });
 
-      map.on("click", (e) => { if (state.customMode) analyzeCustomSiteAt(e.latlng.lat, e.latlng.lng); });
-      map.on("mousemove", (e) => { document.getElementById("cursorCoords").textContent = `WGS84: ${e.latlng.lat.toFixed(5)}°N, ${e.latlng.lng.toFixed(5)}°E`; });
+      map.on("zoomend", renderSitePolygons);
+      map.on("mousemove", (e) => {
+        const lbl = state.lang === "zh" ? "臺北市 WGS84:" : "Taipei WGS84:";
+        document.getElementById("cursorCoords").textContent = `${lbl} ${e.latlng.lat.toFixed(5)}°N, ${e.latlng.lng.toFixed(5)}°E`;
+      });
 
       setupSearch();
     }
@@ -1886,6 +1773,7 @@
         buildings: "building_sites.geojson",
         publicWorks: "public_works.geojson",
         districts: "districts.geojson",
+        mask: "taipei_mask.geojson",
         pumps: "pumping_stations.geojson",
         catchments: "catchments.geojson",
         floodProne: "flood_prone.geojson",
@@ -1918,22 +1806,18 @@
 
     async function init() {
       bindEvents();
-      state.data = await loadData();
+      const [gisData] = await Promise.all([loadData(), loadCityLiveWeather(), loadLiveRainRadar()]);
+      state.data = gisData;
 
-      // Compute Top 6 Highest-Risk Active Excavations (Excavating + flooded at 130mm/h)
-      state.hotspots = state.data.buildings.features
-        .filter((f) => f.properties.phase === "Excavating" && f.properties.f130 >= 50)
-        .sort((a, b) => (b.properties.f130 * 100 + b.properties.pit_vol_m3 / 500) - (a.properties.f130 * 100 + a.properties.pit_vol_m3 / 500))
-        .slice(0, 6);
+      renderTaipeiMaskAndBoundaries();
+      renderReferenceHazards();
+      renderSitePolygons();
 
-      renderStaticHazards();
-      renderActiveFloodSim();
-      renderAllSitesOnMap();
-      // Default to #1 biggest active flooded mega-excavation (Songshan B5 19.8m, 14,013 m²!)
-      const defaultSite = state.hotspots.find((f) => f.properties.permit_no === "113建字第0229號") || state.hotspots[0] || state.data.buildings.features[0];
-      selectRealSite(defaultSite, false);
+      // Default select a major real active excavation site (Songshan 敦化北路201號 B5 19.8m)
+      const def = state.data.buildings.features.find((f) => f.properties.permit_no === "113建字第0229號") || state.data.buildings.features[0];
+      await selectSite(def, false);
       applyLanguage();
-      map.setView([25.060, 121.555], 12);
+      map.setView([25.068, 121.555], 12);
     }
 
     init();
