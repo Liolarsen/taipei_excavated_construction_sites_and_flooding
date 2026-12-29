@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Taipei Active Excavation Flood &amp; Groundwater Monitor | 臺北市開挖工地防洪與地下水上浮監測 GIS</title>
+  <title>Taipei Construction Sites &amp; Flooding and Heaving Risk | 臺北市施工工地與淹水及隆起風險 GIS</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,7 +123,7 @@
       font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: #fff;
       letter-spacing: -0.04em;
     }
-    .brand-title { font-size: 13.8px; font-weight: 700; color: var(--text-strong); white-space: nowrap; }
+    .brand-title { font-size: 13px; font-weight: 700; color: var(--text-strong); white-space: nowrap; letter-spacing: -0.01em; }
     .brand-sub { font-size: 11px; color: var(--text-secondary); white-space: nowrap; }
 
     /* Live Reality Weather Strip */
@@ -630,7 +630,7 @@
     <div class="brand">
       <div class="brand-mark">TPE</div>
       <div>
-        <div class="brand-title" data-i18n="appTitle">Taipei Excavation Flood GIS</div>
+        <div class="brand-title" data-i18n="appTitle">Taipei Construction Sites &amp; Flooding and Heaving Risk</div>
         <div class="brand-sub" data-i18n="appSub">Active Pits • Live Weather &amp; Heaving Alerts</div>
       </div>
     </div>
@@ -996,7 +996,7 @@
 
     const I18N = {
       en: {
-        appTitle: "Taipei Excavation Flood GIS",
+        appTitle: "Taipei Construction Sites & Flooding and Heaving Risk",
         appSub: "Active Pits • Live Weather & Heaving Alerts",
         wxNowLbl: "Taipei Now:", wxRainLbl: "Rain:", wxTodayLbl: "Today:", wxHumLbl: "RH:",
         themeLight: "Light", themeDark: "Dark", btnGuide: "? Guide",
@@ -1064,7 +1064,7 @@
         ]
       },
       zh: {
-        appTitle: "臺北市開挖工地防洪與地下水上浮監測 GIS",
+        appTitle: "臺北市施工工地與淹水及隆起風險 GIS",
         appSub: "預設聚焦開挖中工地 • 即時降雨與地下水隆起／上浮自動警示",
         wxNowLbl: "臺北即時：", wxRainLbl: "目前雨強：", wxTodayLbl: "今日累計：", wxHumLbl: "濕度：",
         themeLight: "明亮白", themeDark: "深色", btnGuide: "? 操作說明",
@@ -2371,8 +2371,8 @@
     function renderWelcomeModal() {
       const isZh = state.lang === "zh";
       document.getElementById("welcomeTitle").textContent = isZh
-        ? "歡迎使用：臺北市開挖工地防洪與地下水上浮監測 Web GIS"
-        : "Welcome to Taipei Excavation Flood & Groundwater Monitor";
+        ? "歡迎使用：臺北市施工工地與淹水及隆起風險 Web GIS"
+        : "Welcome to Taipei Construction Sites & Flooding and Heaving Risk";
       document.getElementById("welcomeSub").textContent = isZh
         ? "結合 QGIS 水文空間分析（EPSG:3826）與即時室外氣象之土木工程防汛決策平臺"
         : "Civil Engineering Web GIS combining QGIS Spatial Analysis (EPSG:3826) with Live Weather & Heaving Checks";

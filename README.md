@@ -1,5 +1,5 @@
-# Taipei Active Excavation Flood & Groundwater Uplift Monitor (Web GIS)
-# 臺北市開挖工地防洪與地下水上浮監測 Web GIS
+# Taipei Construction Sites & Flooding and Heaving Risk (Web GIS)
+# 臺北市施工工地與淹水及隆起風險 Web GIS
 
 An original, **100% real-data Civil Engineering Web GIS** monitoring Taipei City's active earthwork & deep excavation sites (`252+` active excavating/foundation pits by default, plus optional manual toggles for planned sites, earthwork-completed superstructures, and municipal public works), combining **QGIS / GDAL (`EPSG:3826`)** spatial flood analysis with **live Open-Meteo weather & 7-day forecasts**, **RainViewer live radar**, **real-time Taipei Basin groundwater uplift / basal heaving alerts (`FS < 1.20`)**, **official project & engineering firm records**, and **automated weekly GitHub Actions data syncing** directly from `data.taipei`.
 
