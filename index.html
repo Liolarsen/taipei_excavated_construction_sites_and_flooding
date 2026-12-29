@@ -878,7 +878,7 @@
 
       <!-- Persistent Copyright & Source Verification Strip -->
       <div class="sidebar-footer">
-        <span data-i18n="copyShort">Data © Taipei City Gov, MOI NLSC, Open-Meteo (CC BY 4.0)</span>
+        <span id="footerCopyText" data-i18n="copyShort">Data © Taipei City Gov, MOI NLSC, Open-Meteo (CC BY 4.0)</span>
         <a id="footerSourcesLink" data-i18n="verifyAllLink">Verify Sources ↗</a>
       </div>
     </aside>
@@ -2204,8 +2204,38 @@
       }));
     }
 
+    function updateDynamicSiteCounts() {
+      if (!state.data || !state.data.buildings) return;
+      const isZh = state.lang === "zh";
+      const bs = state.data.buildings.features;
+      const nExc = bs.filter((f) => f.properties.phase === "Excavating").length;
+      const nPln = bs.filter((f) => f.properties.phase === "Planned").length;
+      const nFin = bs.filter((f) => f.properties.phase === "Post-Excavation").length;
+      const nPw = (state.data.publicWorks && state.data.publicWorks.features.length) || 0;
+      const setTxt = (sel, txt) => { const el = document.querySelector(sel); if (el) el.textContent = txt; };
+      setTxt('[data-i18n="fltExcav"]', isZh ? `開挖基礎中 (${nExc})` : `Active Excavating (${nExc})`);
+      setTxt('[data-i18n="optPlanned"]', isZh ? `尚未開挖 (${nPln})` : `Planned (${nPln})`);
+      setTxt('[data-i18n="optFinished"]', isZh ? `已完成土方／地上層 (${nFin})` : `Earthwork Done (${nFin})`);
+      setTxt('[data-i18n="optPw"]', isZh ? `公共工程 (${nPw})` : `Public Works (${nPw})`);
+      setTxt('[data-i18n="lyrExcav"]', isZh ? `開挖基礎中工地 (${nExc})` : `Active Excavations (${nExc})`);
+      setTxt('[data-i18n="lyrPlan"]', isZh ? `待開挖／放樣中 (${nPln})` : `Planned / Pre-Excavation (${nPln})`);
+      setTxt('[data-i18n="lyrFin"]', isZh ? `已完成開挖／地上結構 (${nFin})` : `Earthwork Done / Superstruct. (${nFin})`);
+      setTxt('[data-i18n="lyrPw"]', isZh ? `工務局公共工程 (${nPw})` : `Public Works Areas (${nPw})`);
+
+      const syncDt = state.data.syncMeta && state.data.syncMeta.updated_date_tw;
+      const footEl = document.getElementById("footerCopyText");
+      if (footEl) {
+        const base = t("copyShort");
+        footEl.textContent = syncDt ? `${base} • ${isZh ? "同步" : "Synced"} ${syncDt}` : base;
+      }
+    }
+
     function renderLegend() {
       const isZh = state.lang === "zh";
+      const bs = (state.data && state.data.buildings && state.data.buildings.features) || [];
+      const nPln = bs.filter((f) => f.properties.phase === "Planned").length;
+      const nFin = bs.filter((f) => f.properties.phase === "Post-Excavation").length;
+      const nPw = (state.data && state.data.publicWorks && state.data.publicWorks.features.length) || 0;
       const rows = [
         `<div class="leg-title">${isZh ? "即時防洪與水壓隆起圖例" : "Live Flood & Heaving Legend"}</div>`,
         `<div class="leg-row"><span class="sw" style="background:#dc2626; border-radius:50%; color:#fff; font-size:8px; display:inline-flex; align-items:center; justify-content:center; font-weight:800;">!</span><span>${isZh ? "自動警示：淹水或隆起 (FS<1.20)" : "Auto-Alert: Flood or Heaving (FS<1.20)"}</span></div>`,
@@ -2214,9 +2244,9 @@
         `<div class="leg-row"><span class="sw" style="background:#0284c7;"></span><span>${isZh ? "開挖基礎中（目前安全）" : "Active Excavation (Safe Now)"}</span></div>`,
         `<div class="leg-row"><span class="sw" style="background:#eab308;"></span><span>${isZh ? "已點選工地多邊形範圍" : "Selected Site Footprint"}</span></div>`
       ];
-      if (state.showPlanned) rows.push(`<div class="leg-row"><span class="sw" style="background:#14b8a6;"></span><span>${isZh ? "選用：尚未開挖 (423)" : "Optional: Planned (423)"}</span></div>`);
-      if (state.showFinished) rows.push(`<div class="leg-row"><span class="sw" style="background:#10b981;"></span><span>${isZh ? "選用：已完成土方 (485)" : "Optional: Earthwork Done (485)"}</span></div>`);
-      if (state.showPubWorks) rows.push(`<div class="leg-row"><span class="sw" style="background:#8b5cf6;"></span><span>${isZh ? "選用：公共工程 (115)" : "Optional: Public Works (115)"}</span></div>`);
+      if (state.showPlanned) rows.push(`<div class="leg-row"><span class="sw" style="background:#14b8a6;"></span><span>${isZh ? `選用：尚未開挖 (${nPln})` : `Optional: Planned (${nPln})`}</span></div>`);
+      if (state.showFinished) rows.push(`<div class="leg-row"><span class="sw" style="background:#10b981;"></span><span>${isZh ? `選用：已完成土方 (${nFin})` : `Optional: Earthwork Done (${nFin})`}</span></div>`);
+      if (state.showPubWorks) rows.push(`<div class="leg-row"><span class="sw" style="background:#8b5cf6;"></span><span>${isZh ? `選用：公共工程 (${nPw})` : `Optional: Public Works (${nPw})`}</span></div>`);
       document.getElementById("mapLegend").innerHTML = rows.join("");
     }
 
@@ -2411,6 +2441,7 @@
         setBasemap(isZh ? "nlsc_emap" : "google_en");
       }
       updateLiveHeaderWeather();
+      updateDynamicSiteCounts();
       renderLegend();
       if (state.data.districts) {
         populateDistrictDropdown();
@@ -2596,7 +2627,12 @@
                 return [k, await r.json()];
               })
             );
-            return Object.fromEntries([["buildings", bData], ...rest]);
+            let syncMeta = null;
+            try {
+              const sr = await fetch(prefix + "last_sync.json");
+              if (sr.ok) syncMeta = await sr.json();
+            } catch (e) {}
+            return Object.fromEntries([["buildings", bData], ...rest, ["syncMeta", syncMeta]]);
           } catch (e) { console.warn(`Prefix "${prefix}" fallback:`, e); }
         }
       }

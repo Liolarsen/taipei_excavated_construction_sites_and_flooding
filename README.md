@@ -1,23 +1,25 @@
 # Taipei Active Excavation Flood & Groundwater Uplift Monitor (Web GIS)
 # 臺北市開挖工地防洪與地下水上浮監測 Web GIS
 
-An original, **100% real-data Civil Engineering Web GIS** monitoring Taipei City's active earthwork & deep excavation sites (`255` active excavating/foundation pits by default, plus optional manual toggles for `423` planned sites, `485` earthwork-completed superstructures, and `115` municipal public works), combining **QGIS / GDAL (`EPSG:3826`)** spatial flood analysis with **live Open-Meteo weather & 7-day forecasts**, **RainViewer live radar**, **real-time Taipei Basin groundwater uplift / basal heaving alerts (`FS < 1.20`)**, **official project & engineering firm records**, **verified copyright attribution**, and an interactive **first-time user quick-start guide**.
+An original, **100% real-data Civil Engineering Web GIS** monitoring Taipei City's active earthwork & deep excavation sites (`252+` active excavating/foundation pits by default, plus optional manual toggles for planned sites, earthwork-completed superstructures, and municipal public works), combining **QGIS / GDAL (`EPSG:3826`)** spatial flood analysis with **live Open-Meteo weather & 7-day forecasts**, **RainViewer live radar**, **real-time Taipei Basin groundwater uplift / basal heaving alerts (`FS < 1.20`)**, **official project & engineering firm records**, and **automated weekly GitHub Actions data syncing** directly from `data.taipei`.
 
 ---
 
-## Core Features / 核心功能
+## Automated Weekly Data Sync (GitHub Actions)
 
-1. **First-Time Welcome & Quick-Start Guide (`? Guide`):** Automatically opens on first visit to explain the system's civil engineering purpose and 4-step usage workflow (with `"Don't show again"` option and `? Guide` button to reopen anytime).
-2. **Bright White Mode (Default) + Dark Mode Toggle (`Light / Dark`):** Professional light/white engineering UI by default with instant Dark Mode switching across all cards, charts, district labels, Taipei outer mask, and basemaps.
-3. **Active Excavations Only by Default (`255` Pits) + Optional Manual Layers:** Hides planned lots (`423`), earthwork-completed superstructures (`485`), and public works (`115`) by default so engineers focus on active open excavations — all toggleable manually anytime.
-4. **Real-Time Flood & Groundwater Heaving Alerts (`⚠`) with 1-Click ON/OFF Toggle:** Automatically flags active deep pits under surface flood risk or basal heaving / hydrostatic uplift risk (`FS < 1.20`), with a **`Hide ⚠ / Show ⚠`** button in the alert bar (synced with the sidebar and Map Layers panel) to remove or restore warning signs anytime.
-5. **Official Project Name, Engineering Companies & Live Verification:** Displays every permit's official **Project / Development Classification**, **Architect Firm (`100%`)**, **Structural Engineering Consultant (`93.3%`)**, **Geotechnical Investigation Firm (`96.2%`)**, **Structure / Foundation / Retaining Wall System**, **Official Soil Liquefaction Zone (`70.2%`)**, **Zoning**, **Issue Date**, **Duration**, and **Construction Budget**, plus a direct link to verify private developer & general contractor (`承造人`) filings on **Taipei BCMO (`cmo.gov.taipei`)**.
-6. **100% Full English (`EN`) & Traditional Chinese (`繁中`) + Verified Copyright Sources:** Zero untranslated Chinese text in `EN` mode, plus a dedicated **`QGIS & Sources`** tab and persistent copyright footer with **10 live-verified official government & API verification links**.
+In addition to real-time live weather, radar, forecasts, and hydraulic alerts (updated on every page visit), this repository includes a free **GitHub Actions workflow** (`.github/workflows/auto-update-sites.yml`) + updater script (`scripts/auto_update_taipei_sites.py`):
+
+- **Automatic Schedule:** Runs every **Monday at 03:00 AM Taipei time** (`cron: '0 19 * * 0'`), or manually anytime via **Actions → Weekly Auto-Update Taipei Construction Sites → Run workflow**.
+- **What Updates Automatically:**
+  1. Downloads Taipei City's latest official `臺北市新建工程` CSV, `臺北市政府工務局工程範圍圖` CSV, and current-year Building Permit XML from `data.taipei`.
+  2. Updates active construction stages (`Planned` → `Excavating` → `Earthwork Done`), automatically hiding sites once earthwork finishes.
+  3. Removes completed buildings closed out of Taipei's active list and adds newly started sites with Shapely spatial flood/catchment/pump joins and 100% English translations.
+  4. Recalculates 12-district statistics (`districts.geojson`), updates `last_sync.json` & `bundle.js`, and commits directly to `main` — triggering GitHub Pages to redeploy automatically.
 
 ---
 
-## How to Open Locally & Update GitHub Pages
+## How to Enable on GitHub Pages (`Liolarsen/taipei_excavated_construction_sites_and_flooding`)
 
-- **Local Preview:** Double-click `index.html` directly (works offline via `data/bundle.js` for vector layers; live weather requires internet), or run `python -m http.server 8000` and visit `http://localhost:8000`.
-- **Update GitHub Pages (`Liolarsen/taipei_excavated_construction_sites_and_flooding`):**
-  Upload `index.html`, `README.md`, and the updated files from `data/` (`building_sites.geojson`, `public_works.geojson`, `pumping_stations.geojson`, `catchments.geojson`, `flood_prone.geojson`, `historical_floods.geojson`, `taipei_mask.geojson`, `bundle.js`).
+1. Upload `index.html`, `README.md`, `data/` (including `last_sync.json`), `scripts/auto_update_taipei_sites.py`, and `.github/workflows/auto-update-sites.yml` to your repository.
+2. In GitHub: go to **Settings → Actions → General → Workflow permissions**, select **Read and write permissions**, and click **Save**.
+3. Open the **Actions** tab → click **Weekly Auto-Update Taipei Construction Sites** → click **Run workflow** once to test live auto-updating!
