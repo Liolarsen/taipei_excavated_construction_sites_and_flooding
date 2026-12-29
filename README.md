@@ -1,65 +1,40 @@
-# Taipei Construction & Excavation Flood / Water-Storage Web GIS
-# 臺北市施工工地與深開挖防洪蓄水 Web GIS
+# Taipei Citywide Construction & Excavation Flood Web GIS
+# 臺北市建築工地與深開挖防洪蓄水 Web GIS
 
-An original **Civil Engineering Web GIS** built from hands-on **QGIS spatial analysis** (`sites_master.gpkg` & `sites_history_300m.gpkg`) and official **Taipei City Hydraulic Engineering Office (`工務局水利處`)** open datasets.
-
----
-
-## Core Engineering Purpose / 系統目標
-
-When a construction site is **planned, actively excavating, or already excavated into an open pit**, heavy rain creates two simultaneous hazards:
-1. **Direct rainfall stored inside the open pit** (`V_rain = A_pit × I × t`), filling sumps and submerging foundation work.
-2. **External street floodwater overtopping the site gate barrier (`curb_cm`)** and pouring into the pit.
-
-This Web GIS lets engineers:
-- Inspect all **7 QGIS-analyzed Taipei construction sites** (with 300 m flood-influence buffers, drainage catchments, nearest pumping stations, and real historical flood records).
-- Click **`+ Click Map: New Site`** to drop and analyze **any location in Taipei City** live against official `78.8 / 100 / 130 mm/h` flood simulations, 80 drainage catchments, 88 pumping stations, and 739 historical flood events.
-- Adjust **Rainfall Intensity (`20–150 mm/h`)**, **Storm Duration (`1–12 hr`)**, **Construction Phase (`Planned / Excavating / Excavated`)**, **Site Barrier Height (`cm`)**, **Dewatering Pumps (`m³/h`)**, **Sump Capacity (`m³`)**, **Pit Depth (`m`)**, and **Pit Area (`m²`)** while watching the **Live Excavation Pit Cross-Section Diagram** update in real time.
-- Click **`Auto-Size Safe Barrier & Pumps`** to calculate recommended barrier height (`street flood + 30 cm freeboard`) and extra 6-inch submersible pumps needed to drain the pit within 4 hours.
-- Compare all 7 sites via **3 live Chart.js charts** and export a **CSV Engineering Report**.
+An original, **100% real-data Civil Engineering Web GIS** covering **all 1,278 official active construction sites in Taipei City** (`1,163` active new building permits + `115` municipal public works projects), spatially analyzed in **QGIS / GDAL (`EPSG:3826`)** against official **Taipei City Hydraulic Engineering Office (`工務局水利處`)** flood simulations, historical flood records, stormwater catchments, and pumping stations.
 
 ---
 
-## Folder Structure (`website/` — 1.32 MB Total)
+## Authoritative Official Data Sources (Verified Live 2026)
 
-```text
-website/
-├─ index.html                       # Self-contained bilingual Web GIS (EN / 繁中)
-├─ README.md                        # Documentation & deployment steps
-└─ data/
-   ├─ construction_sites.geojson    # Your 7 QGIS-analyzed sites (from sites_master.gpkg)
-   ├─ sites_buffer_300m.geojson     # Your 300m flood-influence buffers (from sites_history_300m.gpkg)
-   ├─ pumping_stations.geojson      # 88 Taipei City pumping stations (TWD97 -> WGS84)
-   ├─ catchments.geojson            # 80 Taipei stormwater drainage catchments
-   ├─ flood_prone.geojson           # 9 chronic flood-prone zones (易積水地區)
-   ├─ historical_floods.geojson     # 739 real historical flood events (2000–2025)
-   ├─ flood_78_8.geojson            # Official 78.8 mm/h flood simulation (simplified)
-   ├─ flood_100.geojson             # Official 100 mm/h flood simulation (simplified)
-   ├─ flood_130.geojson             # Official 130 mm/h flood simulation (simplified)
-   ├─ taipei_boundary.geojson       # Official 2025 MOI Taipei City boundary
-   └─ bundle.js                     # Offline fallback so index.html works even if double-clicked!
-```
+1. **Taipei Building Construction Management Office (`都發局建管處`, updated `2026-12-07`):**
+   - **1,163 Active New Building Construction Sites** (`臺北市新建工程`) with exact TWD97 X/Y coordinates, building permit number (`建照號碼`), street address, and live official construction stage (`連續壁`, `觀測系統`, `導溝`, `基樁`, `開挖`, `地下室`, `放樣`, `屋頂板`).
+2. **Taipei Building Permits Registry (`115年` + `歷年建造執照摘要`, updated `2026-12-15`):**
+   - **100.0% joined (1,163 / 1,163)** by `建照號碼` to extract every site's official **basement levels (`B1–B8`)**, **actual basement floor footprint area (`m²`)**, **cumulative excavation depth (`m`, up to `31.2 m`)**, above-ground floors, structure type, and engineering budget.
+3. **Taipei Public Works Department (`工務局工程範圍圖`, updated `2026-11-06`):**
+   - **115 Active Municipal Public Works Projects** (bridges, schools, roads, markets, parks) with WGS84 coordinates, contract schedules, and budgets.
+4. **Taipei Hydraulic Engineering Office (`工務局水利處`, updated `2026-09`):**
+   - Official `78.8 / 100 / 130 mm/h` short-duration storm flood simulations (`39,011` polygons), `739` historical flood events (`2000–2025`, incl. Typhoon Nari), `9` chronic flood-prone zones (`易積水地區`), `80` stormwater drainage catchments (`主集水區`), and `88` pumping stations (`抽水站`).
+5. **MOI National Land Surveying & Mapping Center (`2025`):**
+   - Official 12 Taipei City District Boundaries (`TOWN_MOI_1140318`, zero TWD67 datum shift).
 
 ---
 
-## How to Open & Preview Locally
+## Key Citywide Findings (QGIS Spatial Audit)
 
-1. **Recommended Local Server (`localhost`):**
-   ```powershell
-   cd "C:\Users\Public\Civil Eingineering\Third Year\G.I.S\Web GIS\Taipei Excavation Flood\website"
-   python -m http.server 8000
-   ```
-   Open: `http://localhost:8000`
-2. **Offline Double-Click Supported Too:** Thanks to `data/bundle.js`, double-clicking `index.html` directly from Windows Explorer also works without CORS errors!
+- **Active Construction Phases:** `255` sites actively in **Excavating / Retaining / Foundation / Basement** stage, `423` **Planned / Pre-Excavation**, `485` **Post-Excavation / Superstructure** (`604` are deep excavations `B3+`).
+- **Storm Flood Exposure:** `23` sites flood at `78.8 mm/h`, `72` at `100 mm/h`, `267` at `130 mm/h` (`205` Critical Risk), and `813` sites have real historical flood records within `300 m`.
+- **Highest-Exposure Districts (`130 mm/h`):** **Zhongzheng (`51.8%`)**, **Songshan (`33.3%`, deepest pit `31.2 m`)**, **Daan (`32.3%`)**, and **Zhongshan (`31.5%`, `42` active excavations)**.
 
 ---
 
-## How to Publish Free on GitHub Pages
+## How to Open Locally & Update GitHub Pages
 
-1. Go to GitHub → **`+` → New repository** (e.g., `taipei-excavation-flood-gis`), set to **Public**, leave **Add a README** OFF → **Create repository**.
-2. Click **uploading an existing file**.
-3. Open your `website\` folder, select **`index.html`, `README.md`, and the `data\` folder** *(do NOT drag the outer `website` folder itself!)*, and drag them into GitHub.
-4. Confirm uploaded paths start with `index.html` and `data/...`, then click **Commit changes**.
-5. Go to **Settings → Pages** → **Source:** `Deploy from a branch` → **Branch:** `main` / `/(root)` → **Save**.
-6. Wait ~45 seconds until **Actions** turns green ✔, then open:
-   `https://<your-username>.github.io/taipei-excavation-flood-gis/`
+- **Local Preview:** Double-click `index.html` directly (works offline via `data/bundle.js`!), or run:
+  ```powershell
+  python -m http.server 8000
+  ```
+  and visit `http://localhost:8000`.
+- **Upload / Update on GitHub Pages:**
+  - Open the `website/` folder, select `index.html`, `README.md`, and the `data/` folder (or upload `index.html`, `README.md`, and the contents of `data/` together — `index.html` automatically detects both `data/` and root paths!).
+  - Wait ~45 seconds for **Actions** to turn green ✔ and press `Ctrl + F5`.
